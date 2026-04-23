@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STERMED | Complete Pharmacy Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#030810; --s1:#08101f; --s2:#0d1829; --s3:#121f35; --s4:#1a2a45;
+  --teal:#00c8a4; --teal-d:rgba(0,200,164,.13); --teal-b:rgba(0,200,164,.22);
+  --amber:#f0a843; --amber-d:rgba(240,168,67,.13); --amber-b:rgba(240,168,67,.22);
+  --red:#ff5263; --red-d:rgba(255,82,99,.13); --red-b:rgba(255,82,99,.22);
+  --blue:#4b87f5; --blue-d:rgba(75,135,245,.13);
+  --green:#34d186; --green-d:rgba(52,209,134,.13);
+  --purple:#9b6dff;
+  --text:#d2e8f8; --muted:#3e5878; --muted2:#6a85a8;
+  --border:rgba(0,200,164,.1); --border2:rgba(0,200,164,.22);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9990;opacity:.5;}
+
+/* TOAST */
+#toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+.toast{padding:12px 20px;border-radius:10px;font-size:.8rem;font-weight:500;animation:slideIn .3s ease;pointer-events:none;max-width:320px;}
+.toast.success{background:var(--green-d);border:1px solid rgba(52,209,134,.3);color:var(--green);}
+.toast.error{background:var(--red-d);border:1px solid var(--red-b);color:var(--red);}
+.toast.info{background:var(--teal-d);border:1px solid var(--teal-b);color:var(--teal);}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+/* AUTH */
+#auth-overlay{position:fixed;inset:0;background:var(--bg);z-index:9000;display:flex;}
+.auth-left{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:60px;}
+.auth-left-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(0,200,164,.08) 0%,transparent 70%);}
+.auth-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,200,164,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,164,.04) 1px,transparent 1px);background-size:48px 48px;}
+.auth-brand{position:relative;z-index:1;text-align:center;}
+.auth-logo{font-family:'Cormorant Garamond',serif;font-size:3.2rem;color:var(--teal);letter-spacing:6px;line-height:1;}
+.auth-tagline{font-size:.7rem;color:var(--muted2);letter-spacing:4px;text-transform:uppercase;margin-top:10px;}
+.auth-hubs{display:flex;gap:16px;justify-content:center;margin-top:28px;}
+.auth-hub{padding:6px 16px;background:var(--teal-d);border:1px solid var(--teal-b);border-radius:20px;font-size:.7rem;color:var(--teal);letter-spacing:1px;}
+.auth-demo{margin-top:40px;background:rgba(0,0,0,.3);border:1px solid var(--border2);border-radius:12px;padding:18px 22px;text-align:left;}
+.auth-demo-title{font-size:.63rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted2);margin-bottom:12px;}
+.demo-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.demo-role{font-size:.68rem;font-weight:600;padding:2px 10px;border-radius:10px;}
+.demo-role.admin{background:var(--teal-d);color:var(--teal);}
+.demo-role.pharmacist{background:var(--blue-d);color:var(--blue);}
+.demo-role.auditor{background:var(--amber-d);color:var(--amber);}
+.demo-cred{font-family:'JetBrains Mono';font-size:.7rem;color:var(--muted2);}
+
+.auth-right{width:420px;background:var(--s1);display:flex;align-items:center;justify-content:center;padding:40px;border-left:1px solid var(--border);}
+.auth-form-wrap{width:100%;}
+.auth-form-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--text);margin-bottom:4px;}
+.auth-form-sub{font-size:.75rem;color:var(--muted2);margin-bottom:28px;}
+.f-group{margin-bottom:14px;}
+.f-label{display:block;font-size:.63rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);margin-bottom:6px;}
+.f-input{width:100%;padding:11px 14px;background:var(--s2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'Plus Jakarta Sans';font-size:.85rem;outline:none;transition:border-color .2s,box-shadow .2s;}
+.f-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,200,164,.1);}
+.f-input option{background:var(--s2);}
+.auth-btn{width:100%;padding:13px;background:var(--teal);color:#030810;font-family:'Plus Jakarta Sans';font-size:.85rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:9px;cursor:pointer;margin-top:8px;transition:background .2s,transform .1s,box-shadow .2s;}
+.auth-btn:hover{background:#00e0b8;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,200,164,.25);}
+.auth-switch{text-align:center;margin-top:16px;font-size:.78rem;color:var(--muted2);}
+.auth-switch span{color:var(--teal);cursor:pointer;}
+
+/* LAYOUT */
+.layout{display:flex;min-height:100vh;}
+#sidebar{width:230px;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border);}
+.sb-logo-text{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--teal);letter-spacing:4px;}
+.sb-logo-sub{font-size:.58rem;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.sb-user{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.sb-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:#030810;flex-shrink:0;}
+.sb-avatar.admin{background:var(--teal);}
+.sb-avatar.pharmacist{background:var(--blue);}
+.sb-avatar.auditor{background:var(--amber);}
+.sb-uname{font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sb-role-badge{font-size:.6rem;font-weight:600;padding:2px 8px;border-radius:8px;margin-top:3px;display:inline-block;}
+.sb-role-badge.admin{background:var(--teal-d);color:var(--teal);}
+.sb-role-badge.pharmacist{background:var(--blue-d);color:var(--blue);}
+.sb-role-badge.auditor{background:var(--amber-d);color:var(--amber);}
+nav.sb-nav{flex:1;padding:14px 10px;overflow-y:auto;}
+.nav-sec{font-size:.58rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);padding:10px 10px 4px;margin-top:4px;}
+.ni{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:.82rem;color:var(--muted2);transition:all .15s;margin-bottom:2px;position:relative;user-select:none;}
+.ni:hover{background:var(--teal-d);color:var(--text);}
+.ni.active{background:rgba(0,200,164,.15);color:var(--teal);}
+.ni.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--teal);border-radius:0 3px 3px 0;}
+.ni-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0;}
+.ni-badge{margin-left:auto;background:var(--red);color:white;border-radius:10px;padding:1px 7px;font-size:.58rem;font-family:'JetBrains Mono';}
+.sb-bottom{padding:12px 10px;border-top:1px solid var(--border);}
+.logout-ni{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:.82rem;color:var(--muted2);transition:all .15s;width:100%;}
+.logout-ni:hover{background:var(--red-d);color:var(--red);}
+
+/* MAIN */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{height:58px;background:rgba(8,16,31,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50;}
+.topbar-left{display:flex;flex-direction:column;}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--text);line-height:1;}
+.topbar-crumb{font-size:.6rem;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-top:1px;}
+.topbar-crumb span{color:var(--teal);}
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.status-pill{display:flex;align-items:center;gap:6px;background:var(--green-d);border:1px solid rgba(52,209,134,.2);border-radius:20px;padding:4px 12px;font-size:.67rem;color:var(--green);}
+.status-pill::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;animation:pls 2s infinite;}
+@keyframes pls{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,209,134,.4);}50%{box-shadow:0 0 0 5px rgba(52,209,134,0);}}
+#clock{font-family:'JetBrains Mono';font-size:.7rem;color:var(--muted2);}
+
+/* VIEWS */
+.view{display:none;padding:28px;animation:vu .35s ease;}
+.view.active{display:block;}
+@keyframes vu{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.ph{margin-bottom:24px;}
+.ph h1{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--text);letter-spacing:-.3px;}
+.ph p{font-size:.78rem;color:var(--muted2);margin-top:4px;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.kc{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:20px 22px;position:relative;overflow:hidden;transition:border-color .2s,transform .15s;cursor:default;}
+.kc:hover{transform:translateY(-2px);border-color:var(--border2);}
+.kc-line{position:absolute;bottom:0;left:0;right:0;height:2px;}
+.kc.t .kc-line{background:linear-gradient(90deg,transparent,var(--teal),transparent);}
+.kc.a .kc-line{background:linear-gradient(90deg,transparent,var(--amber),transparent);}
+.kc.r .kc-line{background:linear-gradient(90deg,transparent,var(--red),transparent);}
+.kc.b .kc-line{background:linear-gradient(90deg,transparent,var(--blue),transparent);}
+.kc.g .kc-line{background:linear-gradient(90deg,transparent,var(--green),transparent);}
+.kc-label{font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);margin-bottom:9px;}
+.kc-val{font-family:'JetBrains Mono';font-size:1.9rem;font-weight:500;line-height:1;}
+.kc-val.t{color:var(--teal);} .kc-val.a{color:var(--amber);} .kc-val.r{color:var(--red);} .kc-val.b{color:var(--blue);} .kc-val.g{color:var(--green);}
+.kc-sub{font-size:.68rem;color:var(--muted2);margin-top:7px;}
+.kc-icon{position:absolute;top:16px;right:18px;font-size:1.5rem;opacity:.2;}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:13px;}
+.card-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.card-title{font-size:.85rem;font-weight:600;}
+.card-sub{font-size:.68rem;color:var(--muted2);}
+.card-body{padding:22px;}
+
+/* CHARTS */
+.charts-2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:22px;}
+.charts-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:22px;}
+.chart-wrap{position:relative;height:210px;}
+
+/* TABLES */
+.tbl-card{background:var(--s1);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:22px;}
+.tbl-head{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.tbl-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.search-box{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:7px 13px;}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:'Plus Jakarta Sans';font-size:.8rem;width:160px;}
+.search-box input::placeholder{color:var(--muted);}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:11px 18px;text-align:left;font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);border-bottom:1px solid var(--border);font-weight:500;white-space:nowrap;}
+tbody td{padding:12px 18px;font-size:.82rem;border-bottom:1px solid rgba(0,200,164,.04);vertical-align:middle;}
+tbody tr:hover td{background:rgba(0,200,164,.025);}
+tbody tr:last-child td{border-bottom:none;}
+.mono{font-family:'JetBrains Mono';font-size:.77rem;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:.63rem;font-weight:600;white-space:nowrap;}
+.badge-ok{background:var(--green-d);color:var(--green);border:1px solid rgba(52,209,134,.2);}
+.badge-warn{background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b);}
+.badge-crit{background:var(--red-d);color:var(--red);border:1px solid var(--red-b);}
+.badge-info{background:var(--blue-d);color:var(--blue);border:1px solid rgba(75,135,245,.25);}
+.badge-teal{background:var(--teal-d);color:var(--teal);border:1px solid var(--teal-b);}
+.badge-purple{background:rgba(155,109,255,.13);color:var(--purple);border:1px solid rgba(155,109,255,.25);}
+.controlled-flag{display:inline-flex;align-items:center;gap:4px;background:var(--red-d);color:var(--red);border:1px solid var(--red-b);border-radius:6px;padding:2px 8px;font-size:.6rem;font-weight:700;letter-spacing:.5px;}
+
+/* BUTTONS */
+.btn-teal{padding:8px 16px;background:var(--teal);color:#030810;border:none;border-radius:8px;font-family:'Plus Jakarta Sans';font-size:.77rem;font-weight:700;cursor:pointer;transition:background .2s,transform .1s;white-space:nowrap;}
+.btn-teal:hover{background:#00e0b8;transform:translateY(-1px);}
+.btn-outline{padding:8px 14px;background:transparent;color:var(--muted2);border:1px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans';font-size:.77rem;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal);}
+.btn-red{padding:5px 11px;background:var(--red-d);color:var(--red);border:1px solid var(--red-b);border-radius:7px;font-family:'Plus Jakarta Sans';font-size:.7rem;cursor:pointer;transition:all .15s;}
+.btn-red:hover{background:rgba(255,82,99,.25);}
+.btn-amber{padding:5px 11px;background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b);border-radius:7px;font-family:'Plus Jakarta Sans';font-size:.7rem;cursor:pointer;transition:all .15s;}
+.btn-amber:hover{background:rgba(240,168,67,.25);}
+.btn-ghost{padding:5px 11px;background:var(--teal-d);color:var(--teal);border:1px solid var(--teal-b);border-radius:7px;font-family:'Plus Jakarta Sans';font-size:.7rem;cursor:pointer;transition:all .15s;}
+.btn-ghost:hover{background:rgba(0,200,164,.2);}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--muted2);font-size:1rem;padding:4px;border-radius:6px;transition:all .15s;line-height:1;}
+.icon-btn:hover{color:var(--text);background:var(--s3);}
+.row-actions{display:flex;gap:6px;align-items:center;opacity:0;transition:opacity .15s;}
+tr:hover .row-actions{opacity:1;}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(3,8,16,.82);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--border2);border-radius:16px;width:90%;max-width:560px;max-height:90vh;overflow-y:auto;position:relative;animation:vu .25s ease;}
+.modal.wide{max-width:740px;}
+.modal-top{padding:24px 28px 0;position:relative;}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--teal);}
+.modal-sub{font-size:.73rem;color:var(--muted2);margin-top:4px;}
+.modal-close{position:absolute;top:18px;right:22px;background:none;border:none;color:var(--muted2);font-size:1.1rem;cursor:pointer;padding:5px 8px;border-radius:7px;transition:color .15s;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:24px 28px;}
+.modal-footer{padding:0 28px 24px;display:flex;gap:10px;justify-content:flex-end;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-full{grid-column:1/-1;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:.63rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);}
+.form-group input,.form-group select,.form-group textarea{padding:10px 14px;background:var(--s2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Plus Jakarta Sans';font-size:.83rem;outline:none;transition:border-color .2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--teal);}
+.form-group select option{background:var(--s2);}
+.form-group textarea{resize:none;height:80px;}
+.form-group .checkbox-row{display:flex;align-items:center;gap:8px;padding:10px 0;}
+.form-group input[type=checkbox]{width:16px;height:16px;cursor:pointer;}
+
+/* SUPPLIER CARDS */
+.sup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:6px;}
+.sup-card{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:22px;transition:border-color .2s,transform .15s;}
+.sup-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.sup-name{font-size:.92rem;font-weight:700;margin-bottom:4px;}
+.sup-contact{font-size:.75rem;color:var(--muted2);margin-bottom:14px;}
+.sup-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.75rem;}
+.sup-key{color:var(--muted2);}
+.sup-val{font-weight:500;}
+.stars{color:var(--amber);font-size:.8rem;}
+.sup-actions{margin-top:14px;display:flex;gap:8px;}
+
+/* PO LINE ITEMS */
+.po-items-table{width:100%;border-collapse:collapse;margin-top:8px;}
+.po-items-table th{font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);padding:8px;text-align:left;border-bottom:1px solid var(--border);}
+.po-items-table td{padding:8px;}
+.po-items-table td input,.po-items-table td select{padding:7px 10px;background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'Plus Jakarta Sans';font-size:.78rem;outline:none;width:100%;}
+.po-items-table td select option{background:var(--s2);}
+
+/* ALERTS */
+.alert-item{background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px;transition:border-color .15s;}
+.alert-item.resolved{opacity:.4;}
+.alert-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.alert-dot.red{background:var(--red);}
+.alert-dot.amber{background:var(--amber);}
+.alert-dot.blue{background:var(--blue);}
+.alert-title{font-size:.83rem;font-weight:600;margin-bottom:3px;}
+.alert-desc{font-size:.73rem;color:var(--muted2);}
+.alert-actions{margin-left:auto;flex-shrink:0;}
+
+/* REPORT TABS */
+.tabs{display:flex;gap:4px;margin-bottom:22px;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content;}
+.tab{padding:8px 18px;border-radius:7px;font-size:.78rem;cursor:pointer;color:var(--muted2);transition:all .15s;}
+.tab.active{background:var(--teal);color:#030810;font-weight:700;}
+.tab:not(.active):hover{color:var(--text);}
+
+/* AUDIT LOG */
+.audit-row{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid rgba(0,200,164,.04);align-items:flex-start;}
+.audit-row:last-child{border-bottom:none;}
+.audit-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:5px;}
+.audit-action{font-size:.8rem;font-weight:500;}
+.audit-meta{font-size:.7rem;color:var(--muted2);margin-top:2px;}
+
+/* USER SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+
+/* DISPENSE CONTROLLED WARNING */
+.controlled-warning{background:var(--red-d);border:1px solid var(--red-b);border-radius:9px;padding:12px 16px;margin-bottom:14px;font-size:.78rem;color:var(--red);display:none;}
+.controlled-warning.show{display:flex;gap:8px;align-items:flex-start;}
+
+/* CHAT */
+#chat-fab{position:fixed;bottom:26px;right:26px;width:50px;height:50px;background:var(--teal);border-radius:50%;font-size:1.25rem;cursor:pointer;border:none;z-index:200;box-shadow:0 4px 20px rgba(0,200,164,.3);transition:transform .2s;display:none;}
+#chat-fab:hover{transform:scale(1.08);}
+#chat-panel{position:fixed;bottom:88px;right:26px;width:330px;height:440px;background:var(--s1);border:1px solid var(--border2);border-radius:16px;display:none;flex-direction:column;overflow:hidden;z-index:200;box-shadow:0 16px 48px rgba(0,0,0,.5);}
+.ch-head{padding:14px 16px;background:linear-gradient(135deg,rgba(0,200,164,.12),rgba(0,200,164,.04));border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ch-name{font-size:.82rem;font-weight:700;color:var(--teal);}
+.ch-status{font-size:.62rem;color:var(--green);}
+.ch-msgs{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;}
+.m-bot,.m-user{padding:9px 13px;border-radius:9px;font-size:.78rem;line-height:1.55;max-width:90%;}
+.m-bot{background:var(--s2);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:2px;}
+.m-user{background:var(--teal-d);border:1px solid var(--teal-b);align-self:flex-end;border-bottom-right-radius:2px;}
+.ch-input-row{padding:10px;background:var(--s2);border-top:1px solid var(--border);display:flex;gap:8px;}
+.ch-input-row input{flex:1;background:var(--s3);border:1px solid var(--border);border-radius:7px;padding:8px 12px;color:var(--text);font-family:'Plus Jakarta Sans';font-size:.78rem;outline:none;}
+.ch-send{background:var(--teal);color:#030810;border:none;border-radius:7px;padding:8px 13px;cursor:pointer;font-size:.82rem;font-weight:700;}
+
+/* CONSOLE */
+#console-bar{position:fixed;bottom:0;left:230px;right:0;height:28px;background:rgba(3,8,16,.94);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:8px;z-index:80;}
+.con-tag{font-family:'JetBrains Mono';font-size:.6rem;color:var(--teal);}
+#con-text{font-family:'JetBrains Mono';font-size:.6rem;color:var(--muted2);}
+
+/* MISC */
+.divider{height:1px;background:var(--border);margin:18px 0;}
+.empty{text-align:center;padding:50px 20px;color:var(--muted2);}
+.empty-icon{font-size:2.5rem;margin-bottom:12px;opacity:.3;}
+.print-btn{padding:7px 14px;background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b);border-radius:8px;font-size:.75rem;cursor:pointer;font-family:'Plus Jakarta Sans';}
+.section-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--s4);border-radius:2px;}
+
+@media(max-width:1024px){
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+  .charts-2,.charts-3{grid-template-columns:1fr;}
+  .settings-grid{grid-column:1fr;}
+  .section-row{grid-template-columns:1fr;}
+}
+@media(max-width:768px){
+  #sidebar{width:54px;}
+  .sb-logo-text,.sb-logo-sub,.sb-uname,.sb-role-badge,.ni span:not(.ni-icon),.ni-badge,.sb-nav .nav-sec,.logout-ni span{display:none;}
+  .ni{justify-content:center;}
+  .sb-user{justify-content:center;}
+  .main{margin-left:54px;}
+  #console-bar{left:54px;}
+  .form-grid{grid-template-columns:1fr;}
+}
+
+/* ══════════════════════════════
+   HOME PAGE
+══════════════════════════════ */
+#home-screen{
+  position:fixed;inset:0;background:var(--bg);z-index:9500;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  overflow-y:auto;overflow-x:hidden;transition:opacity .7s ease,transform .7s ease;
+  padding-top:80px;
+}
+#home-screen.exit{opacity:0;transform:scale(1.04);pointer-events:none;}
+
+/* background grid */
+.hs-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,200,164,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,200,164,.035) 1px,transparent 1px);
+  background-size:60px 60px;
+  animation:gridShift 20s linear infinite;
+}
+@keyframes gridShift{from{background-position:0 0;}to{background-position:60px 60px;}}
+
+/* radial glow */
+.hs-glow{
+  position:absolute;width:900px;height:900px;
+  background:radial-gradient(ellipse at center,rgba(0,200,164,.09) 0%,transparent 70%);
+  animation:glowPulse 6s ease-in-out infinite;pointer-events:none;
+}
+@keyframes glowPulse{0%,100%{opacity:.6;transform:scale(1);}50%{opacity:1;transform:scale(1.08);}}
+
+/* corner accents */
+.hs-corner{position:absolute;width:180px;height:180px;pointer-events:none;}
+.hs-corner.tl{top:0;left:0;border-top:1px solid rgba(0,200,164,.18);border-left:1px solid rgba(0,200,164,.18);}
+.hs-corner.tr{top:0;right:0;border-top:1px solid rgba(0,200,164,.18);border-right:1px solid rgba(0,200,164,.18);}
+.hs-corner.bl{bottom:0;left:0;border-bottom:1px solid rgba(0,200,164,.18);border-left:1px solid rgba(0,200,164,.18);}
+.hs-corner.br{bottom:0;right:0;border-bottom:1px solid rgba(0,200,164,.18);border-right:1px solid rgba(0,200,164,.18);}
+
+/* lang switcher */
+.hs-lang{
+  position:absolute;top:28px;right:32px;
+  display:flex;gap:6px;align-items:center;z-index:10;
+}
+.lang-btn{
+  padding:5px 14px;border-radius:20px;font-size:.65rem;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:none;
+  background:rgba(255,255,255,.04);color:var(--muted2);
+  border:1px solid transparent;transition:all .2s;
+}
+.lang-btn:hover{color:var(--teal);border-color:var(--border);}
+.lang-btn.active{background:var(--teal-d);color:var(--teal);border-color:var(--teal-b);}
+
+/* center content */
+.hs-content{
+  position:relative;z-index:5;
+  text-align:center;max-width:860px;padding:0 32px;
+  animation:hsReveal 1s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes hsReveal{from{opacity:0;transform:translateY(32px);}to{opacity:1;transform:translateY(0);}}
+
+.hs-version{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--teal-d);border:1px solid var(--teal-b);
+  border-radius:20px;padding:5px 16px;font-size:.62rem;
+  color:var(--teal);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:28px;animation:hsReveal 1s .1s both;
+}
+
+.hs-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(4rem,10vw,7rem);
+  color:var(--teal);letter-spacing:14px;line-height:1;
+  text-shadow:0 0 80px rgba(0,200,164,.3);
+  animation:hsReveal 1s .15s both;
+}
+
+.hs-title{
+  font-size:clamp(.95rem,2.5vw,1.25rem);
+  color:var(--text);letter-spacing:1px;
+  margin-top:12px;font-weight:300;
+  animation:hsReveal 1s .25s both;
+}
+
+.hs-sub{
+  font-size:.82rem;color:var(--muted2);
+  margin-top:8px;max-width:500px;margin-left:auto;margin-right:auto;
+  line-height:1.7;animation:hsReveal 1s .3s both;
+}
+
+/* hubs row */
+.hs-hubs{
+  display:flex;gap:10px;justify-content:center;
+  margin-top:22px;animation:hsReveal 1s .35s both;
+}
+.hs-hub{
+  padding:6px 18px;background:rgba(255,255,255,.03);
+  border:1px solid var(--border);border-radius:20px;
+  font-size:.7rem;color:var(--muted2);
+}
+
+/* feature cards */
+.hs-features{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  margin-top:42px;animation:hsReveal 1s .4s both;
+}
+@media(max-width:680px){.hs-features{grid-template-columns:1fr;}}
+.hs-feat{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:14px;padding:22px 20px;text-align:left;
+  transition:border-color .2s,transform .2s;
+}
+.hs-feat:hover{border-color:var(--border2);transform:translateY(-3px);}
+.hs-feat-icon{font-size:1.6rem;margin-bottom:12px;display:block;}
+.hs-feat-title{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:6px;}
+.hs-feat-desc{font-size:.72rem;color:var(--muted2);line-height:1.6;}
+
+/* CTA */
+.hs-cta-row{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  margin-top:40px;animation:hsReveal 1s .5s both;
+}
+.hs-enter-btn{
+  padding:14px 40px;background:var(--teal);color:#030810;
+  font-family:'Plus Jakarta Sans';font-size:.88rem;font-weight:800;
+  letter-spacing:2px;text-transform:uppercase;border:none;
+  border-radius:10px;cursor:pointer;
+  box-shadow:0 8px 32px rgba(0,200,164,.28);
+  transition:background .2s,transform .15s,box-shadow .2s;
+}
+.hs-enter-btn:hover{background:#00e0b8;transform:translateY(-2px);box-shadow:0 14px 40px rgba(0,200,164,.38);}
+
+/* bottom bar */
+.hs-bottom{
+  position:absolute;bottom:20px;left:0;right:0;
+  display:flex;align-items:center;justify-content:center;gap:32px;
+  font-size:.62rem;color:var(--muted);letter-spacing:1px;
+  text-transform:uppercase;
+}
+.hs-bottom span{display:flex;align-items:center;gap:6px;}
+.hs-bottom-dot{width:5px;height:5px;border-radius:50%;background:var(--green);}
+
+/* HOW IT WORKS */
+.hs-how{
+  width:100%;max-width:860px;margin:54px auto 0;
+  padding:0 32px;
+  animation:hsReveal 1s .55s both;
+}
+.hs-how-title{
+  text-align:center;font-size:.62rem;text-transform:uppercase;
+  letter-spacing:3px;color:var(--muted2);margin-bottom:28px;
+}
+.hs-steps{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+  position:relative;
+}
+@media(max-width:680px){.hs-steps{grid-template-columns:1fr 1fr;}}
+.hs-step{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:13px;padding:20px 16px;text-align:center;
+  position:relative;transition:border-color .2s,transform .2s;
+}
+.hs-step:hover{border-color:var(--border2);transform:translateY(-3px);}
+.hs-step-num{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--teal-d);border:1px solid var(--teal-b);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono';font-size:.65rem;color:var(--teal);
+  margin:0 auto 10px;font-weight:700;
+}
+.hs-step-icon{font-size:1.3rem;margin-bottom:8px;display:block;}
+.hs-step-label{font-size:.75rem;font-weight:700;color:var(--text);margin-bottom:4px;}
+.hs-step-desc{font-size:.67rem;color:var(--muted2);line-height:1.55;}
+
+/* FOOTER LINKS */
+.hs-footer{
+  position:relative;z-index:5;
+  width:100%;max-width:860px;
+  margin:40px auto 80px;
+  padding:0 32px;
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+  animation:hsReveal 1s .65s both;
+}
+.hs-footer-links{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+.hs-footer-link{
+  display:flex;align-items:center;gap:6px;
+  font-size:.7rem;color:var(--muted2);text-decoration:none;
+  padding:6px 14px;border-radius:20px;
+  border:1px solid var(--border);
+  transition:all .2s;
+}
+.hs-footer-link:hover{color:var(--teal);border-color:var(--teal-b);background:var(--teal-d);}
+.hs-footer-copy{font-size:.6rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+/* HOME BUTTON inside app */
+.home-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:8px;cursor:pointer;
+  font-size:.75rem;font-weight:600;color:var(--muted2);
+  background:transparent;border:1px solid var(--border);
+  transition:all .15s;white-space:nowrap;
+}
+.home-btn:hover{color:var(--teal);border-color:var(--teal-b);background:var(--teal-d);}
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- ═══════════ HOME PAGE ═══════════ -->
+<div id="home-screen">
+  <div class="hs-grid"></div>
+  <div class="hs-glow"></div>
+  <div class="hs-corner tl"></div>
+  <div class="hs-corner tr"></div>
+  <div class="hs-corner bl"></div>
+  <div class="hs-corner br"></div>
+
+  <!-- Language Switcher -->
+  <div class="hs-lang">
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('rw')">RW</button>
+    <button class="lang-btn" onclick="setLang('fr')">FR</button>
+  </div>
+
+  <div class="hs-content">
+    <div class="hs-version">⬡ <span data-i18n="hs.version">Pharma Ledger v2 · Multi-Hub</span></div>
+    <div class="hs-logo">STERMED</div>
+    <div class="hs-title" data-i18n="hs.title">Complete Pharmacy Management System</div>
+    <div class="hs-sub" data-i18n="hs.sub">Streamlined medicine tracking, inventory control and AI-powered analytics across global pharmacy hubs.</div>
+
+    <div class="hs-hubs">
+      <div class="hs-hub">🌍 Kigali</div>
+      <div class="hs-hub">🇬🇧 London</div>
+      <div class="hs-hub">🇦🇪 Dubai</div>
+    </div>
+
+    <div class="hs-features">
+      <div class="hs-feat">
+        <span class="hs-feat-icon">🏭</span>
+        <div class="hs-feat-title" data-i18n="hs.f1title">Multi-Hub Operations</div>
+        <div class="hs-feat-desc" data-i18n="hs.f1desc">Manage Kigali, London &amp; Dubai from one unified platform with real-time synchronisation.</div>
+      </div>
+      <div class="hs-feat">
+        <span class="hs-feat-icon">🤖</span>
+        <div class="hs-feat-title" data-i18n="hs.f2title">AI-Powered Insights</div>
+        <div class="hs-feat-desc" data-i18n="hs.f2desc">Real-time analytics, expiry tracking and an intelligent AI assistant with full data access.</div>
+      </div>
+      <div class="hs-feat">
+        <span class="hs-feat-icon">🔒</span>
+        <div class="hs-feat-title" data-i18n="hs.f3title">Compliance &amp; Control</div>
+        <div class="hs-feat-desc" data-i18n="hs.f3desc">Role-based access, controlled substance tracking and immutable audit trails.</div>
+      </div>
+    </div>
+
+    <div class="hs-cta-row">
+      <button class="hs-enter-btn" onclick="enterSystem()" data-i18n-attr="hs.enter">Enter System →</button>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="hs-how">
+    <div class="hs-how-title">— How It Works —</div>
+    <div class="hs-steps">
+      <div class="hs-step">
+        <div class="hs-step-num">01</div>
+        <span class="hs-step-icon">🔐</span>
+        <div class="hs-step-label">Sign In</div>
+        <div class="hs-step-desc">Log in with your role — Admin, Pharmacist, or Auditor — to get scoped access.</div>
+      </div>
+      <div class="hs-step">
+        <div class="hs-step-num">02</div>
+        <span class="hs-step-icon">📦</span>
+        <div class="hs-step-label">Manage Stock</div>
+        <div class="hs-step-desc">Add medicines, track inventory batches, expiry dates and reorder levels across hubs.</div>
+      </div>
+      <div class="hs-step">
+        <div class="hs-step-num">03</div>
+        <span class="hs-step-icon">🤖</span>
+        <div class="hs-step-label">AI Insights</div>
+        <div class="hs-step-desc">Ask the AI assistant anything — it has live access to all your pharmacy data.</div>
+      </div>
+      <div class="hs-step">
+        <div class="hs-step-num">04</div>
+        <span class="hs-step-icon">📊</span>
+        <div class="hs-step-label">Reports & Audits</div>
+        <div class="hs-step-desc">Generate reports, review audit trails and stay compliant across Kigali, London & Dubai.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER LINKS -->
+  <div class="hs-footer">
+    <div class="hs-footer-links">
+      <a class="hs-footer-link" href="mailto:contact@stermed.com">✉ contact@stermed.com</a>
+      <a class="hs-footer-link" href="https://github.com/stermed" target="_blank">⌥ GitHub</a>
+      <a class="hs-footer-link" href="https://www.linkedin.com/company/stermed" target="_blank">in LinkedIn</a>
+      <a class="hs-footer-link" href="https://twitter.com/stermed" target="_blank">𝕏 Twitter / X</a>
+      <a class="hs-footer-link" href="#docs">⬡ Documentation</a>
+    </div>
+    <div class="hs-footer-copy">© 2025 STERMED · Pharma Ledger v2 · Built for global pharmacy teams</div>
+  </div>
+
+  <div class="hs-bottom">
+    <span><span class="hs-bottom-dot"></span> <span data-i18n="hs.status">All Systems Operational</span></span>
+    <span>© 2025 STERMED</span>
+    <span data-i18n="hs.secure">256-bit Encrypted</span>
+  </div>
+</div>
+
+<!-- ═══════════ AUTH ═══════════ -->
+<div id="auth-overlay">
+  <div class="auth-left">
+    <div class="auth-left-bg"></div>
+    <div class="auth-grid"></div>
+    <div class="auth-brand">
+      <div class="auth-logo">STERMED</div>
+      <div class="auth-tagline">Elite Pharmacy Management System</div>
+      <div class="auth-hubs">
+        <div class="auth-hub">🌍 Kigali</div>
+        <div class="auth-hub">🇬🇧 London</div>
+        <div class="auth-hub">🇦🇪 Dubai</div>
+      </div>
+      <div class="auth-demo">
+        <div class="auth-demo-title" data-i18n="demo.title">Demo Credentials</div>
+        <div class="demo-row"><span class="demo-role admin">Admin</span><span class="demo-cred">admin / admin1234</span></div>
+        <div class="demo-row"><span class="demo-role pharmacist">Pharmacist</span><span class="demo-cred">pharmacist / pharma1234</span></div>
+        <div class="demo-row"><span class="demo-role auditor">Auditor</span><span class="demo-cred">auditor / audit1234</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <div id="box-login">
+        <div class="auth-form-title" data-i18n="auth.title">Welcome Back</div>
+        <div class="auth-form-sub" data-i18n="auth.sub">Sign in to access the pharmacy ledger.</div>
+        <div class="f-group"><label class="f-label" data-i18n="auth.username">Username</label><input class="f-input" type="text" id="log-u" placeholder="Your username" onkeypress="if(event.key==='Enter')doLogin()"></div>
+        <div class="f-group"><label class="f-label" data-i18n="auth.password">Password</label><input class="f-input" type="password" id="log-p" placeholder="••••••••" onkeypress="if(event.key==='Enter')doLogin()"></div>
+        <button class="auth-btn" onclick="doLogin()" data-i18n="auth.btn">Authorize Access</button>
+        <div class="auth-switch" data-i18n="auth.switch.pre">No account? <span onclick="toggleAuth('register')" data-i18n="auth.switch.link">Register Here</span></div>
+      </div>
+      <div id="box-register" style="display:none;">
+        <div class="auth-form-title" data-i18n="reg.title">System Enrollment</div>
+        <div class="auth-form-sub" data-i18n="reg.sub">Create your administrator account.</div>
+        <div class="f-group"><label class="f-label" data-i18n="auth.username">Username</label><input class="f-input" type="text" id="reg-u" placeholder="Choose username"></div>
+        <div class="f-group"><label class="f-label" data-i18n="reg.email">Email</label><input class="f-input" type="email" id="reg-e" placeholder="admin@stermed.com"></div>
+        <div class="f-group"><label class="f-label" data-i18n="reg.hub">Hub</label>
+          <select class="f-input" id="reg-hub"><option value="Kigali">🌍 Kigali</option><option value="London">🇬🇧 London</option><option value="Dubai">🇦🇪 Dubai</option></select>
+        </div>
+        <div class="f-group"><label class="f-label" data-i18n="auth.password">Password</label><input class="f-input" type="password" id="reg-p" placeholder="••••••••"></div>
+        <button class="auth-btn" onclick="doRegister()" data-i18n="reg.btn">Create Account</button>
+        <div class="auth-switch" data-i18n="reg.switch.pre">Have account? <span onclick="toggleAuth('login')" data-i18n="reg.switch.link">Sign In</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP SHELL ═══════════ -->
+<div class="layout" id="app" style="display:none;">
+  <aside id="sidebar">
+    <div class="sb-logo"><div class="sb-logo-text">STERMED</div><div class="sb-logo-sub">Pharma Ledger v2</div></div>
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-av">A</div>
+      <div><div class="sb-uname" id="sb-uname">Admin</div><div class="sb-role-badge" id="sb-role">Admin</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">Overview</div>
+      <div class="ni active" id="ni-dashboard" onclick="showView('dashboard')"><span class="ni-icon">⬡</span><span>Dashboard</span></div>
+      <div class="nav-sec">Pharmacy</div>
+      <div class="ni" id="ni-medicines" onclick="showView('medicines')"><span class="ni-icon">💊</span><span>Medicines</span></div>
+      <div class="ni" id="ni-inventory" onclick="showView('inventory')"><span class="ni-icon">📦</span><span>Inventory</span></div>
+      <div class="ni" id="ni-dispense" onclick="showView('dispense')"><span class="ni-icon">💉</span><span>Dispense Log</span></div>
+      <div class="nav-sec">Procurement</div>
+      <div class="ni" id="ni-suppliers" onclick="showView('suppliers')"><span class="ni-icon">🏭</span><span>Suppliers</span></div>
+      <div class="ni" id="ni-orders" onclick="showView('orders')"><span class="ni-icon">📋</span><span>Purchase Orders</span></div>
+      <div class="nav-sec">Analytics</div>
+      <div class="ni" id="ni-reports" onclick="showView('reports')"><span class="ni-icon">📊</span><span>Reports</span></div>
+      <div class="ni" id="ni-alerts" onclick="showView('alerts')"><span class="ni-icon">🔔</span><span>Alerts</span><span class="ni-badge" id="alert-badge">0</span></div>
+      <div class="nav-sec" id="admin-section">System</div>
+      <div class="ni" id="ni-settings" onclick="showView('settings')"><span class="ni-icon">⚙️</span><span>Settings</span></div>
+    </nav>
+    <div class="sb-bottom"><div class="logout-ni" onclick="doLogout()"><span class="ni-icon">⊗</span><span>Logout</span></div></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="tb-title">Dashboard</div>
+        <div class="topbar-crumb">STERMED / <span id="tb-crumb">Overview</span></div>
+      </div>
+      <div class="topbar-right">
+        <button class="home-btn" onclick="goHome()" title="Back to Home">⌂ Home</button>
+        <div class="status-pill">All Systems Operational</div>
+        <div id="clock">00:00:00</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="ph"><h1>Command Dashboard</h1><p>Real-time overview of all pharmacy operations.</p></div>
+      <div class="kpi-grid">
+        <div class="kc t"><div class="kc-icon">💊</div><div class="kc-label">Total Medicines</div><div class="kc-val t" id="kpi-meds">0</div><div class="kc-sub">In catalogue</div><div class="kc-line"></div></div>
+        <div class="kc a"><div class="kc-icon">💰</div><div class="kc-label">Stock Value (USD)</div><div class="kc-val a" id="kpi-val">$0</div><div class="kc-sub">Cost value on hand</div><div class="kc-line"></div></div>
+        <div class="kc r"><div class="kc-icon">⚠</div><div class="kc-label">Low / Critical Stock</div><div class="kc-val r" id="kpi-low">0</div><div class="kc-sub">Below reorder level</div><div class="kc-line"></div></div>
+        <div class="kc b"><div class="kc-icon">⧖</div><div class="kc-label">Expiring ≤ 90 Days</div><div class="kc-val b" id="kpi-exp">0</div><div class="kc-sub">Needs attention</div><div class="kc-line"></div></div>
+      </div>
+      <div class="charts-2">
+        <div class="card"><div class="card-header"><div><div class="card-title">Stock Quantity by Medicine</div><div class="card-sub">Units in all hubs combined</div></div></div><div class="card-body"><div class="chart-wrap"><canvas id="ch-bar"></canvas></div></div></div>
+        <div class="card"><div class="card-header"><div><div class="card-title">Stock by Hub</div><div class="card-sub">Distribution across locations</div></div></div><div class="card-body"><div class="chart-wrap"><canvas id="ch-hub"></canvas></div></div></div>
+      </div>
+      <div class="section-row">
+        <div class="tbl-card" style="margin-bottom:0;">
+          <div class="tbl-head"><div><div class="card-title">Recent Dispenses</div><div class="card-sub">Last 5 transactions</div></div><button class="btn-outline" onclick="showView('dispense')">View All</button></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Qty</th><th>Patient</th><th>Date</th></tr></thead><tbody id="dash-dispense"></tbody></table></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header"><div class="card-title">Active Alerts</div></div>
+          <div class="card-body" id="dash-alerts" style="padding-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEDICINES -->
+    <div class="view" id="view-medicines">
+      <div class="ph"><h1>Medicine Catalogue</h1><p>Master list of all registered pharmaceuticals.</p></div>
+      <div class="tbl-card">
+        <div class="tbl-head">
+          <div><div class="card-title">All Medicines</div><div class="card-sub" id="med-count">0 entries</div></div>
+          <div class="tbl-actions">
+            <div class="search-box"><span style="color:var(--muted)">🔍</span><input type="text" id="med-search" placeholder="Search..." oninput="renderMeds()"></div>
+            <select class="f-input" id="med-cat-filter" style="padding:7px 12px;font-size:.78rem;width:auto;" onchange="renderMeds()"><option value="">All Categories</option></select>
+            <button class="btn-teal can-edit" onclick="openModal('modal-med')">+ Add Medicine</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Generic</th><th>Category</th><th>Form</th><th>Storage</th><th>Reorder</th><th>Cost</th><th>Flags</th><th>Actions</th></tr></thead>
+            <tbody id="med-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="view" id="view-inventory">
+      <div class="ph"><h1>Inventory Ledger</h1><p>Batch-level stock tracking with lot numbers and reorder indicators.</p></div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr);">
+        <div class="kc t"><div class="kc-label">Total Batches</div><div class="kc-val t" id="inv-kpi-batches">0</div><div class="kc-line"></div></div>
+        <div class="kc g"><div class="kc-label">Total Units</div><div class="kc-val g" id="inv-kpi-units">0</div><div class="kc-line"></div></div>
+        <div class="kc r"><div class="kc-label">Low Stock</div><div class="kc-val r" id="inv-kpi-low">0</div><div class="kc-line"></div></div>
+        <div class="kc a"><div class="kc-label">Expiring Soon</div><div class="kc-val a" id="inv-kpi-exp">0</div><div class="kc-line"></div></div>
+        <div class="kc b"><div class="kc-label">Controlled</div><div class="kc-val b" id="inv-kpi-ctrl">0</div><div class="kc-line"></div></div>
+      </div>
+      <div class="tbl-card">
+        <div class="tbl-head">
+          <div><div class="card-title">All Batches</div><div class="card-sub" id="inv-count">0 batches</div></div>
+          <div class="tbl-actions">
+            <div class="search-box"><span style="color:var(--muted)">🔍</span><input type="text" id="inv-search" placeholder="Search..." oninput="renderInventory()"></div>
+            <select class="f-input" id="inv-hub-filter" style="padding:7px 12px;font-size:.78rem;width:auto;" onchange="renderInventory()">
+              <option value="">All Hubs</option><option value="Kigali">Kigali</option><option value="London">London</option><option value="Dubai">Dubai</option>
+            </select>
+            <button class="btn-outline" onclick="exportInvCSV()">Export CSV</button>
+            <button class="btn-teal can-edit" onclick="openModal('modal-inv')">+ Add Batch</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Medicine</th><th>Batch #</th><th>Lot #</th><th>Qty</th><th>Reorder</th><th>Expiry</th><th>Hub</th><th>Supplier</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISPENSE -->
+    <div class="view" id="view-dispense">
+      <div class="ph"><h1>Dispense Log</h1><p>Full record of all medicine dispensing transactions.</p></div>
+      <div class="tbl-card">
+        <div class="tbl-head">
+          <div><div class="card-title">Dispense History</div><div class="card-sub" id="disp-count">0 records</div></div>
+          <div class="tbl-actions">
+            <div class="search-box"><span style="color:var(--muted)">🔍</span><input type="text" id="disp-search" placeholder="Search..." oninput="renderDispense()"></div>
+            <button class="btn-teal can-edit" onclick="openDispenseModal()">+ Record Dispense</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Medicine</th><th>Batch</th><th>Qty</th><th>Patient Ref</th><th>Prescription #</th><th>Hub</th><th>Pharmacist</th><th>Flag</th></tr></thead>
+            <tbody id="disp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPPLIERS -->
+    <div class="view" id="view-suppliers">
+      <div class="ph"><h1>Supplier Directory</h1><p>Manage pharmaceutical suppliers across all hubs.</p></div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;"><button class="btn-teal can-edit" onclick="openModal('modal-sup')">+ Add Supplier</button></div>
+      <div class="sup-grid" id="sup-grid"></div>
+    </div>
+
+    <!-- PURCHASE ORDERS -->
+    <div class="view" id="view-orders">
+      <div class="ph"><h1>Purchase Orders</h1><p>Create and track procurement orders from suppliers.</p></div>
+      <div class="tbl-card">
+        <div class="tbl-head">
+          <div><div class="card-title">All Purchase Orders</div><div class="card-sub" id="po-count">0 orders</div></div>
+          <div class="tbl-actions">
+            <button class="btn-teal can-edit" id="new-po-btn" onclick="openPOModal()">+ New Purchase Order</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>PO Number</th><th>Supplier</th><th>Date</th><th>Items</th><th>Total Value</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="po-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="view" id="view-reports">
+      <div class="ph"><h1>Reports &amp; Analytics</h1><p>Data-driven insights for informed procurement decisions.</p></div>
+      <div class="tabs" id="report-tabs">
+        <div class="tab active" onclick="showReport('valuation')">Stock Valuation</div>
+        <div class="tab" onclick="showReport('expiry')">Expiry Report</div>
+        <div class="tab" onclick="showReport('lowstock')">Low Stock</div>
+        <div class="tab" onclick="showReport('consumption')">Consumption</div>
+      </div>
+      <div id="report-valuation">
+        <div class="section-row">
+          <div class="card"><div class="card-header"><div class="card-title">Inventory Value by Category</div></div><div class="card-body"><div class="chart-wrap"><canvas id="ch-val-cat"></canvas></div></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Cost vs Selling Price</div></div><div class="card-body"><div class="chart-wrap"><canvas id="ch-margin"></canvas></div></div></div>
+        </div>
+        <div class="tbl-card"><div class="tbl-head"><div class="card-title">Stock Valuation Table</div><button class="print-btn" onclick="window.print()">🖨 Print</button></div><div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Total Units</th><th>Cost/Unit</th><th>Sell/Unit</th><th>Cost Value</th><th>Sell Value</th><th>Margin</th></tr></thead><tbody id="rep-val-body"></tbody></table></div></div>
+      </div>
+      <div id="report-expiry" style="display:none;">
+        <div class="card" style="margin-bottom:22px;"><div class="card-header"><div class="card-title">Expiry Timeline</div></div><div class="card-body"><div class="chart-wrap"><canvas id="ch-expiry"></canvas></div></div></div>
+        <div class="tbl-card"><div class="tbl-head"><div class="card-title">Expiry Risk Report</div></div><div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Batch</th><th>Qty</th><th>Expiry Date</th><th>Days Left</th><th>Hub</th><th>Risk</th></tr></thead><tbody id="rep-exp-body"></tbody></table></div></div>
+      </div>
+      <div id="report-lowstock" style="display:none;">
+        <div class="card" style="margin-bottom:22px;"><div class="card-header"><div class="card-title">Low Stock Overview</div></div><div class="card-body"><div class="chart-wrap"><canvas id="ch-lowstock"></canvas></div></div></div>
+        <div class="tbl-card"><div class="tbl-head"><div class="card-title">Low Stock Medicines</div></div><div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Current Qty</th><th>Reorder Level</th><th>Deficit</th><th>Supplier</th><th>Status</th></tr></thead><tbody id="rep-low-body"></tbody></table></div></div>
+      </div>
+      <div id="report-consumption" style="display:none;">
+        <div class="card" style="margin-bottom:22px;"><div class="card-header"><div class="card-title">Top Dispensed Medicines</div></div><div class="card-body"><div class="chart-wrap"><canvas id="ch-consumption"></canvas></div></div></div>
+        <div class="tbl-card"><div class="tbl-head"><div class="card-title">Consumption Summary</div></div><div class="tbl-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Total Dispensed</th><th>Transactions</th><th>Avg per Tx</th></tr></thead><tbody id="rep-con-body"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="view" id="view-alerts">
+      <div class="ph"><h1>Alerts Centre</h1><p>All active system alerts requiring attention.</p></div>
+      <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+        <button class="btn-outline" onclick="filterAlerts('all')">All</button>
+        <button class="btn-outline" onclick="filterAlerts('stock')">Low Stock</button>
+        <button class="btn-outline" onclick="filterAlerts('expiry')">Expiry</button>
+        <button class="btn-outline" onclick="filterAlerts('order')">Orders</button>
+      </div>
+      <div id="alerts-list"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="ph"><h1>System Settings</h1><p>User management, access control, and audit trail. Admin only.</p></div>
+      <div class="settings-grid">
+        <div>
+          <div class="tbl-card" style="margin-bottom:18px;">
+            <div class="tbl-head"><div><div class="card-title">User Management</div><div class="card-sub">Role-based access control</div></div><button class="btn-teal" onclick="openModal('modal-user')">+ Add User</button></div>
+            <div class="tbl-wrap"><table><thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Hub</th><th>Actions</th></tr></thead><tbody id="users-tbody"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Hub Status</div></div>
+            <div class="card-body">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <span class="badge badge-ok">🟢 Kigali Online</span>
+                <span class="badge badge-ok">🟢 London Online</span>
+                <span class="badge badge-ok">🟢 Dubai Online</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="height:fit-content;">
+          <div class="card-header"><div><div class="card-title">Audit Trail</div><div class="card-sub">Last 30 system events</div></div></div>
+          <div class="card-body" id="audit-list" style="max-height:500px;overflow-y:auto;padding-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:30px;"></div>
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ═══════════ MODALS ═══════════ -->
+
+<!-- Medicine Modal -->
+<div class="modal-overlay" id="modal-med">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-title" id="med-modal-title">Add Medicine</div>
+      <div class="modal-sub">Register a pharmaceutical to the master catalogue.</div>
+      <button class="modal-close" onclick="closeModal('modal-med')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="med-edit-id">
+      <div class="form-grid">
+        <div class="form-group form-full"><label>Medicine Name</label><input id="mi-name" class="f-input" placeholder="e.g. Paracetamol 500mg"></div>
+        <div class="form-group"><label>Generic Name</label><input id="mi-generic" class="f-input" placeholder="e.g. Acetaminophen"></div>
+        <div class="form-group"><label>Category</label>
+          <select id="mi-cat" class="f-input">
+            <option>Analgesic</option><option>Antibiotic</option><option>Antidiabetic</option><option>Antimalarial</option><option>Antiviral</option><option>NSAID</option><option>Vitamin</option><option>Electrolyte</option><option>Opioid Analgesic</option><option>Cardiovascular</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Dosage Form</label>
+          <select id="mi-form" class="f-input"><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Sachet</option><option>Cream</option><option>Drops</option><option>Inhaler</option></select>
+        </div>
+        <div class="form-group"><label>Strength</label><input id="mi-strength" class="f-input" placeholder="e.g. 500mg"></div>
+        <div class="form-group"><label>Unit</label>
+          <select id="mi-unit" class="f-input"><option>Tablets</option><option>Capsules</option><option>Vials</option><option>Ampoules</option><option>Sachets</option><option>Bottles</option></select>
+        </div>
+        <div class="form-group"><label>Storage Condition</label>
+          <select id="mi-storage" class="f-input"><option>Room Temperature</option><option>Refrigerated (2-8°C)</option><option>Frozen</option><option>Light Protected</option></select>
+        </div>
+        <div class="form-group"><label>Reorder Level</label><input id="mi-reorder" class="f-input" type="number" placeholder="e.g. 100"></div>
+        <div class="form-group"><label>Cost Price (USD)</label><input id="mi-cost" class="f-input" type="number" step="0.01" placeholder="0.00"></div>
+        <div class="form-group"><label>Selling Price (USD)</label><input id="mi-sell" class="f-input" type="number" step="0.01" placeholder="0.00"></div>
+        <div class="form-group form-full"><label>Controlled Substance?</label><div class="checkbox-row" style="display:flex;gap:8px;align-items:center;padding:10px 0;"><input type="checkbox" id="mi-controlled" style="width:16px;height:16px;"><span style="font-size:.83rem;color:var(--text);">Yes — requires double verification on dispense</span></div></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-med')">Cancel</button><button class="btn-teal" onclick="saveMedicine()">Save Medicine</button></div>
+  </div>
+</div>
+
+<!-- Inventory Batch Modal -->
+<div class="modal-overlay" id="modal-inv">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-title">Register Batch</div>
+      <div class="modal-sub">Add a new stock batch to the inventory ledger.</div>
+      <button class="modal-close" onclick="closeModal('modal-inv')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full"><label>Medicine</label><select id="ii-med" class="f-input" onchange="checkControlled()"><option value="">Select medicine...</option></select></div>
+        <div class="controlled-warning" id="ctrl-warn">⚠️ <strong>CONTROLLED SUBSTANCE</strong> — Ensure all compliance checks are completed before registering this batch.</div>
+        <div class="form-group"><label>Batch Number</label><input id="ii-batch" class="f-input" placeholder="e.g. BT-2024-001"></div>
+        <div class="form-group"><label>Lot Number</label><input id="ii-lot" class="f-input" placeholder="e.g. LOT-A1"></div>
+        <div class="form-group"><label>Quantity</label><input id="ii-qty" class="f-input" type="number" placeholder="Units"></div>
+        <div class="form-group"><label>Expiry Date</label><input id="ii-exp" class="f-input" type="date"></div>
+        <div class="form-group"><label>Hub</label>
+          <select id="ii-hub" class="f-input"><option value="Kigali">🌍 Kigali</option><option value="London">🇬🇧 London</option><option value="Dubai">🇦🇪 Dubai</option></select>
+        </div>
+        <div class="form-group"><label>Supplier</label><select id="ii-sup" class="f-input"><option value="">Select supplier...</option></select></div>
+        <div class="form-group"><label>Received Date</label><input id="ii-recv" class="f-input" type="date"></div>
+        <div class="form-group"><label>Unit Cost (USD)</label><input id="ii-cost" class="f-input" type="number" step="0.01" placeholder="0.00"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-inv')">Cancel</button><button class="btn-teal" onclick="saveBatch()">Register Batch</button></div>
+  </div>
+</div>
+
+<!-- Stock Adjustment Modal -->
+<div class="modal-overlay" id="modal-adj">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-title">Stock Adjustment</div>
+      <div class="modal-sub" id="adj-batch-info">Adjusting batch quantity.</div>
+      <button class="modal-close" onclick="closeModal('modal-adj')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="adj-batch-id">
+      <div class="form-grid">
+        <div class="form-group"><label>Adjustment Type</label>
+          <select id="adj-type" class="f-input">
+            <option value="add">➕ Stock Received</option>
+            <option value="remove">➖ Damaged / Expired</option>
+            <option value="remove">📤 Returned to Supplier</option>
+            <option value="correction">✏️ Inventory Correction</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Quantity</label><input id="adj-qty" class="f-input" type="number" placeholder="Units to adjust"></div>
+        <div class="form-group form-full"><label>Reason / Notes</label><textarea id="adj-notes" class="f-input" placeholder="Explain the reason for adjustment..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-adj')">Cancel</button><button class="btn-teal" onclick="saveAdjustment()">Apply Adjustment</button></div>
+  </div>
+</div>
+
+<!-- Dispense Modal -->
+<div class="modal-overlay" id="modal-disp">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-title">Record Dispense</div>
+      <div class="modal-sub">Log a medicine dispensing transaction.</div>
+      <button class="modal-close" onclick="closeModal('modal-disp')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="controlled-warning" id="disp-ctrl-warn">⚠️ <strong>CONTROLLED SUBSTANCE</strong> — Two-pharmacist verification required. Ensure prescription is authentic and countersigned.</div>
+      <div class="form-grid">
+        <div class="form-group form-full"><label>Medicine</label><select id="di-med" class="f-input" onchange="onDispenseMedChange()"><option value="">Select medicine...</option></select></div>
+        <div class="form-group form-full"><label>Batch</label><select id="di-batch" class="f-input"><option value="">Select batch...</option></select></div>
+        <div class="form-group"><label>Quantity</label><input id="di-qty" class="f-input" type="number" placeholder="Units"></div>
+        <div class="form-group"><label>Hub</label>
+          <select id="di-hub" class="f-input"><option value="Kigali">🌍 Kigali</option><option value="London">🇬🇧 London</option><option value="Dubai">🇦🇪 Dubai</option></select>
+        </div>
+        <div class="form-group"><label>Patient Reference</label><input id="di-patient" class="f-input" placeholder="e.g. PAT-001"></div>
+        <div class="form-group"><label>Prescription Number</label><input id="di-rx" class="f-input" placeholder="e.g. RX-20240401-001"></div>
+        <div class="form-group form-full"><label>Notes</label><textarea id="di-notes" class="f-input" placeholder="Additional notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-disp')">Cancel</button><button class="btn-teal" onclick="saveDispense()">Record Transaction</button></div>
+  </div>
+</div>
+
+<!-- Supplier Modal -->
+<div class="modal-overlay" id="modal-sup">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-title" id="sup-modal-title">Add Supplier</div>
+      <div class="modal-sub">Register a pharmaceutical supplier.</div>
+      <button class="modal-close" onclick="closeModal('modal-sup')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="sup-edit-id">
+      <div class="form-grid">
+        <div class="form-group form-full"><label>Company Name</label><input id="si-name" class="f-input" placeholder="e.g. MedSupply Rwanda"></div>
+        <div class="form-group"><label>Contact Person</label><input id="si-contact" class="f-input" placeholder="Full name"></div>
+        <div class="form-group"><label>Email</label><input id="si-email" class="f-input" type="email" placeholder="contact@supplier.com"></div>
+        <div class="form-group"><label>Phone</label><input id="si-phone" class="f-input" placeholder="+250 788 000 000"></div>
+        <div class="form-group"><label>Country</label><input id="si-country" class="f-input" placeholder="e.g. Rwanda"></div>
+        <div class="form-group"><label>Hub</label>
+          <select id="si-hub" class="f-input"><option value="Kigali">🌍 Kigali</option><option value="London">🇬🇧 London</option><option value="Dubai">🇦🇪 Dubai</option></select>
+        </div>
+        <div class="form-group"><label>Lead Time (Days)</label><input id="si-lead" class="f-input" type="number" placeholder="e.g. 5"></div>
+        <div class="form-group"><label>Rating (1-5)</label><input id="si-rating" class="f-input" type="number" min="1" max="5" step="0.1" placeholder="e.g. 4.5"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-sup')">Cancel</button><button class="btn-teal" onclick="saveSupplier()">Save Supplier</button></div>
+  </div>
+</div>
+
+<!-- Purchase Order Modal -->
+<div class="modal-overlay" id="modal-po">
+  <div class="modal wide">
+    <div class="modal-top">
+      <div class="modal-title">New Purchase Order</div>
+      <div class="modal-sub">Create a procurement order for a supplier.</div>
+      <button class="modal-close" onclick="closeModal('modal-po')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Supplier</label><select id="po-sup" class="f-input"><option value="">Select supplier...</option></select></div>
+        <div class="form-group"><label>Order Date</label><input id="po-date" class="f-input" type="date"></div>
+        <div class="form-group form-full"><label>Notes</label><input id="po-notes" class="f-input" placeholder="Order notes..."></div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <label class="f-label">Order Line Items</label>
+        <button class="btn-ghost" onclick="addPOLine()">+ Add Item</button>
+      </div>
+      <table class="po-items-table">
+        <thead><tr><th>Medicine</th><th>Qty</th><th>Unit Cost (USD)</th><th></th></tr></thead>
+        <tbody id="po-lines"></tbody>
+      </table>
+      <div style="margin-top:10px;text-align:right;font-size:.82rem;color:var(--muted2);">Total: <span class="mono" id="po-total" style="color:var(--amber);">$0.00</span></div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-po')">Cancel</button><button class="btn-teal" onclick="savePO()">Create Purchase Order</button></div>
+  </div>
+</div>
+
+<!-- GRN Modal -->
+<div class="modal-overlay" id="modal-grn">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-title">Receive Goods (GRN)</div>
+      <div class="modal-sub" id="grn-po-info">Confirm receipt of purchase order.</div>
+      <button class="modal-close" onclick="closeModal('modal-grn')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="grn-po-id">
+      <div class="form-group"><label>Date Received</label><input id="grn-date" class="f-input" type="date"></div>
+      <div style="margin-top:14px;background:var(--s2);border-radius:10px;padding:14px;" id="grn-items-preview"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-grn')">Cancel</button><button class="btn-teal" onclick="saveGRN()">Confirm Receipt & Update Stock</button></div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-title">Add User</div>
+      <div class="modal-sub">Create a new system user with role-based access.</div>
+      <button class="modal-close" onclick="closeModal('modal-user')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Username</label><input id="ui-uname" class="f-input" placeholder="username"></div>
+        <div class="form-group"><label>Email</label><input id="ui-email" class="f-input" type="email" placeholder="user@stermed.com"></div>
+        <div class="form-group"><label>Password</label><input id="ui-pass" class="f-input" type="password" placeholder="••••••••"></div>
+        <div class="form-group"><label>Role</label>
+          <select id="ui-role" class="f-input"><option value="Admin">Admin</option><option value="Pharmacist">Pharmacist</option><option value="Auditor">Auditor</option></select>
+        </div>
+        <div class="form-group"><label>Hub</label>
+          <select id="ui-hub" class="f-input"><option value="Kigali">🌍 Kigali</option><option value="London">🇬🇧 London</option><option value="Dubai">🇦🇪 Dubai</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeModal('modal-user')">Cancel</button><button class="btn-teal" onclick="saveUser()">Create User</button></div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<button id="chat-fab" onclick="toggleChat()">🤖</button>
+<div id="chat-panel">
+  <div class="ch-head"><div style="display:flex;align-items:center;gap:10px;"><div style="width:30px;height:30px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;">🤖</div><div><div class="ch-name">STERMED AI</div><div class="ch-status">● Online</div></div></div><button class="modal-close" onclick="toggleChat()">✕</button></div>
+  <div class="ch-msgs" id="ch-msgs"><div class="m-bot">STERMED AI ready. I have full access to your live inventory, medicines, batches, expiry dates, suppliers, purchase orders, dispense history, and alerts.<br><br>Ask me anything — e.g. "Which medicines are below reorder level?", "What is expiring soon?", "Show me pending orders", "What is the total inventory value?"</div></div>
+  <div class="ch-input-row"><input type="text" id="ch-inp" placeholder="Ask about stock, expiry, orders..." onkeypress="if(event.key==='Enter')sendChat()"><button class="ch-send" onclick="sendChat()">→</button></div>
+</div>
+
+<!-- CONSOLE -->
+<div id="console-bar"><span class="con-tag">[STERMED]</span><span id="con-text">System Ready.</span></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STERMED v2 — API DATA LAYER
+// All data is fetched from Supabase via the /api/* endpoints.
+// localStorage is only used to remember the session role/name
+// between page refreshes (no passwords stored).
+// ═══════════════════════════════════════════════════════════
+
+// ── API helpers ──────────────────────────────────────────────
+const API = {
+  get:    url       => fetch(url).then(r=>r.json()),
+  post:   (url,b)   => fetch(url,{method:'POST',  headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()),
+  put:    (url,b)   => fetch(url,{method:'PUT',   headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()),
+  del:    url       => fetch(url,{method:'DELETE'}).then(r=>r.json()),
+};
+
+// ── State ────────────────────────────────────────────────────
+let meds=[],stock=[],suppliers=[],orders=[],dispenses=[],users=[];
+let auditLog=[], resolvedAlerts=[], chatHistory=[];
+let session=null, charts={}, currentReport='valuation', alertFilter='all';
+
+// ── Load all data from server ────────────────────────────────
+async function loadAll(){
+  try{
+    [meds,stock,suppliers,orders,dispenses] = await Promise.all([
+      API.get('/api/medicines'),
+      API.get('/api/stock'),
+      API.get('/api/suppliers'),
+      API.get('/api/orders'),
+      API.get('/api/dispenses'),
+    ]);
+  }catch(e){ toast('Could not load data from server.','error'); }
+}
+
+// ── Utilities ────────────────────────────────────────────────
+function uid(){return '_'+Math.random().toString(36).slice(2,9);}
+function getMed(id){return meds.find(m=>m.id===id);}
+function getSup(id){return suppliers.find(s=>s.id===id);}
+function getBatch(id){return stock.find(s=>s.id===id);}
+function daysUntil(d){return Math.ceil((new Date(d)-new Date())/(1000*60*60*24));}
+function fmtUSD(v){return '$'+parseFloat(v||0).toFixed(2);}
+function stars(r){return '★'.repeat(Math.round(r||0))+'☆'.repeat(5-Math.round(r||0));}
+function getStockQty(medId){return stock.filter(s=>s.medicineId===medId).reduce((a,b)=>a+(+b.qty||0),0);}
+function today(){return new Date().toISOString().split('T')[0];}
+
+function getBatchStatus(b){
+  const m=getMed(b.medicineId),days=daysUntil(b.expiryDate),qty=+b.qty||0,reorder=m?+m.reorderLevel:0;
+  if(days<=0)  return{label:'Expired',      cls:'badge-crit',color:'red'};
+  if(days<=30) return{label:'Expiring <30d',cls:'badge-crit',color:'red'};
+  if(days<=90) return{label:'Expiring <90d',cls:'badge-warn',color:'amber'};
+  if(qty<=0)   return{label:'Out of Stock', cls:'badge-crit',color:'red'};
+  if(qty<reorder) return{label:'Low Stock', cls:'badge-warn',color:'amber'};
+  return{label:'OK',cls:'badge-ok',color:'green'};
+}
+
+function syslog(msg){const el=document.getElementById('con-text');if(el)el.textContent=msg;}
+function toast(msg,type='info'){
+  const t=document.createElement('div');
+  t.className='toast '+type; t.textContent=msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+function canEdit(){return session&&session.role!=='Auditor';}
+function isAdmin(){return session&&session.role==='Admin';}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+async function audit(action,details){
+  auditLog.unshift({id:uid(),action,details,user:session?session.username:'system',time:new Date().toLocaleString()});
+  if(auditLog.length>100)auditLog.pop();
+  API.post('/api/audit',{action,details,username:session?session.username:'system'}).catch(()=>{});
+}
+
+// ── AUTH ─────────────────────────────────────────────────────
+function toggleAuth(m){
+  document.getElementById('box-login').style.display   =m==='login'   ?'block':'none';
+  document.getElementById('box-register').style.display=m==='register'?'block':'none';
+}
+
+async function doLogin(){
+  const u=document.getElementById('log-u').value.trim();
+  const p=document.getElementById('log-p').value;
+  if(!u||!p){toast('Enter username and password.','error');return;}
+  const btn=document.querySelector('.auth-btn');
+  btn.textContent='Authenticating…'; btn.disabled=true;
+  try{
+    const res=await API.post('/api/login',{username:u,password:p});
+    if(!res.ok||res.error){toast(res.error||'Invalid credentials.','error');btn.textContent='Authorize Access';btn.disabled=false;return;}
+    session=res.user;
+    document.getElementById('auth-overlay').style.display='none';
+    document.getElementById('app').style.display='flex';
+    document.getElementById('chat-fab').style.display='flex';
+    document.getElementById('sb-uname').textContent=session.username;
+    document.getElementById('sb-av').textContent=session.username[0].toUpperCase();
+    document.getElementById('sb-av').className='sb-avatar '+session.role.toLowerCase();
+    document.getElementById('sb-role').textContent=session.role;
+    document.getElementById('sb-role').className='sb-role-badge '+session.role.toLowerCase();
+    if(!isAdmin()){document.getElementById('admin-section').style.display='none';document.getElementById('ni-settings').style.display='none';}
+    document.querySelectorAll('.can-edit').forEach(el=>{if(!canEdit())el.style.display='none';});
+    audit('Login','User '+session.username+' authenticated.');
+    syslog('Welcome, '+session.username+'. Access granted.');
+    toast('Welcome back, '+session.username+'!','success');
+    await loadAll();
+    refreshAll();
+    showView('dashboard');
+  }catch(e){toast('Server error. Please try again.','error');}
+  btn.textContent='Authorize Access'; btn.disabled=false;
+}
+
+async function doRegister(){
+  const u=document.getElementById('reg-u').value.trim();
+  const e=document.getElementById('reg-e').value.trim();
+  const p=document.getElementById('reg-p').value;
+  const hub=document.getElementById('reg-hub').value;
+  if(!u||!e||!p){toast('All fields required.','error');return;}
+  const res=await API.post('/api/register',{username:u,email:e,password:p,hub});
+  if(res.error){toast(res.error,'error');return;}
+  toast('Account created. Sign in.','success');
+  toggleAuth('login');
+}
+
+function doLogout(){
+  if(!confirm('Logout?'))return;
+  audit('Logout','User '+session.username+' logged out.');
+  session=null; meds=[]; stock=[]; suppliers=[]; orders=[]; dispenses=[];
+  document.getElementById('auth-overlay').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('chat-fab').style.display='none';
+  document.getElementById('chat-panel').style.display='none';
+  document.getElementById('log-u').value='';
+  document.getElementById('log-p').value='';
+  toggleAuth('login');
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────
+function showView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  const ni=document.getElementById('ni-'+v);if(ni)ni.classList.add('active');
+  const titles={dashboard:'Dashboard',medicines:'Medicine Catalogue',inventory:'Inventory Ledger',dispense:'Dispense Log',suppliers:'Supplier Directory',orders:'Purchase Orders',reports:'Reports',alerts:'Alerts Centre',settings:'Settings'};
+  document.getElementById('tb-title').textContent=titles[v]||v;
+  document.getElementById('tb-crumb').textContent=titles[v]||v;
+  const renderers={dashboard:renderDashboard,medicines:renderMeds,inventory:renderInventory,dispense:renderDispense,suppliers:renderSuppliers,orders:renderOrders,reports:()=>renderReport(currentReport),alerts:renderAlerts,settings:renderSettings};
+  if(renderers[v])renderers[v]();
+  updateAlertBadge();
+}
+
+// ── CHARTS helper ─────────────────────────────────────────────
+const CD={color:'rgba(255,255,255,.65)',grid:'rgba(0,200,164,.06)',tick:'rgba(106,133,168,.8)'};
+Chart.defaults.color=CD.color;
+Chart.defaults.font.family="'Plus Jakarta Sans',sans-serif";
+Chart.defaults.font.size=11;
+
+function buildChart(id,type,labels,data,bg,label,multi=false){
+  const ctx=document.getElementById(id);if(!ctx)return;
+  if(charts[id])charts[id].destroy();
+  const ds=multi?[{label:'Cost Price',data:data[0],backgroundColor:Array.isArray(bg)?bg[0]:bg,borderRadius:5},{label:'Sell Price',data:data[1],backgroundColor:Array.isArray(bg)?bg[1]:bg,borderRadius:5}]:[{data,backgroundColor:bg,borderRadius:type==='bar'?5:0,borderColor:type==='line'?bg:undefined,hoverOffset:8}];
+  charts[id]=new Chart(ctx,{type,data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut'||multi,position:'bottom',labels:{padding:12,usePointStyle:true,pointStyleWidth:8}}},cutout:type==='doughnut'?'62%':undefined,scales:type!=='doughnut'?{x:{grid:{color:CD.grid},ticks:{color:CD.tick}},y:{grid:{color:CD.grid},ticks:{color:CD.tick}}}:undefined}});
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+function renderDashboard(){
+  const totalVal=stock.reduce((a,b)=>{const m=getMed(b.medicineId);return a+(m?m.costPrice*(+b.qty||0):0);},0);
+  const lowCount=meds.filter(m=>{const q=getStockQty(m.id);return q<(+m.reorderLevel||0);}).length;
+  const expCount=stock.filter(b=>daysUntil(b.expiryDate)<=90&&daysUntil(b.expiryDate)>0).length;
+  document.getElementById('kpi-meds').textContent=meds.length;
+  document.getElementById('kpi-val').textContent=fmtUSD(totalVal);
+  document.getElementById('kpi-low').textContent=lowCount;
+  document.getElementById('kpi-exp').textContent=expCount;
+  const labels=meds.map(m=>m.name.length>14?m.name.slice(0,12)+'…':m.name);
+  const qtys=meds.map(m=>getStockQty(m.id));
+  buildChart('ch-bar','bar',labels,qtys,'rgba(0,200,164,.7)','Stock Units');
+  const hubs={Kigali:0,London:0,Dubai:0};
+  stock.forEach(b=>{hubs[b.hub]=(hubs[b.hub]||0)+(+b.qty||0);});
+  buildChart('ch-hub','doughnut',Object.keys(hubs),Object.values(hubs),['rgba(0,200,164,.8)','rgba(75,135,245,.8)','rgba(240,168,67,.8)'],'Units');
+  const db=document.getElementById('dash-dispense');
+  db.innerHTML=dispenses.slice(0,5).map(d=>{const m=getMed(d.medicineId);return `<tr><td style="font-weight:500">${m?m.name:'?'}</td><td class="mono">${d.qty}</td><td>${d.patientRef}</td><td class="mono" style="color:var(--muted2)">${d.date}</td></tr>`;}).join('')||'<tr><td colspan="4" class="empty">No dispenses yet.</td></tr>';
+  const alerts=computeAlerts().slice(0,4);
+  const ad=document.getElementById('dash-alerts');
+  if(!alerts.length){ad.innerHTML='<div style="color:var(--green);font-size:.82rem;">✓ No active alerts</div>';return;}
+  ad.innerHTML=alerts.map(a=>`<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;"><div style="width:7px;height:7px;border-radius:50%;background:var(--${a.color});flex-shrink:0;margin-top:5px;"></div><div style="font-size:.78rem;"><div style="font-weight:600;margin-bottom:2px;">${a.title}</div><div style="color:var(--muted2);">${a.desc}</div></div></div>`).join('');
+}
+
+// ── MEDICINES ─────────────────────────────────────────────────
+function renderMeds(){
+  const q=document.getElementById('med-search').value.toLowerCase();
+  const cat=document.getElementById('med-cat-filter').value;
+  const cats=[...new Set(meds.map(m=>m.category))].sort();
+  const cf=document.getElementById('med-cat-filter');
+  const cur=cf.value;
+  cf.innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  cf.value=cur;
+  const filtered=meds.filter(m=>(!q||m.name.toLowerCase().includes(q)||m.generic.toLowerCase().includes(q))&&(!cat||m.category===cat));
+  document.getElementById('med-count').textContent=filtered.length+' entries';
+  const body=document.getElementById('med-tbody');
+  if(!filtered.length){body.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="empty-icon">💊</div><p>No medicines found.</p></div></td></tr>`;return;}
+  body.innerHTML=filtered.map(m=>`<tr>
+    <td style="font-weight:600">${m.name}</td>
+    <td style="color:var(--muted2)">${m.generic}</td>
+    <td><span class="badge badge-teal">${m.category}</span></td>
+    <td>${m.form}</td>
+    <td style="font-size:.75rem;color:var(--muted2)">${m.storage}</td>
+    <td class="mono">${m.reorderLevel}</td>
+    <td class="mono">${fmtUSD(m.costPrice)}</td>
+    <td>${m.controlled?'<span class="controlled-flag">⚠ CTRL</span>':'<span style="color:var(--muted2);font-size:.75rem;">—</span>'}</td>
+    <td><div class="row-actions">
+      ${canEdit()?`<button class="btn-ghost" onclick="editMed('${m.id}')">Edit</button><button class="btn-red" onclick="deleteMed('${m.id}')">Del</button>`:'<span style="color:var(--muted);font-size:.7rem;">Read only</span>'}
+    </div></td>
+  </tr>`).join('');
+}
+
+function openMedModal(edit=false){
+  document.getElementById('med-modal-title').textContent=edit?'Edit Medicine':'Add Medicine';
+  if(!edit){document.getElementById('med-edit-id').value='';['mi-name','mi-generic','mi-strength','mi-reorder','mi-cost','mi-sell'].forEach(id=>document.getElementById(id).value='');document.getElementById('mi-controlled').checked=false;}
+  openModal('modal-med');
+}
+function editMed(id){
+  const m=getMed(id);if(!m)return;
+  document.getElementById('med-edit-id').value=id;
+  document.getElementById('mi-name').value=m.name;
+  document.getElementById('mi-generic').value=m.generic;
+  document.getElementById('mi-cat').value=m.category;
+  document.getElementById('mi-form').value=m.form;
+  document.getElementById('mi-strength').value=m.strength;
+  document.getElementById('mi-unit').value=m.unit;
+  document.getElementById('mi-storage').value=m.storage;
+  document.getElementById('mi-reorder').value=m.reorderLevel;
+  document.getElementById('mi-cost').value=m.costPrice;
+  document.getElementById('mi-sell').value=m.sellPrice;
+  document.getElementById('mi-controlled').checked=m.controlled;
+  openMedModal(true);
+}
+async function saveMedicine(){
+  const eid=document.getElementById('med-edit-id').value;
+  const obj={name:document.getElementById('mi-name').value.trim(),generic:document.getElementById('mi-generic').value.trim(),category:document.getElementById('mi-cat').value,form:document.getElementById('mi-form').value,strength:document.getElementById('mi-strength').value.trim(),unit:document.getElementById('mi-unit').value,storage:document.getElementById('mi-storage').value,reorderLevel:+document.getElementById('mi-reorder').value||0,costPrice:+document.getElementById('mi-cost').value||0,sellPrice:+document.getElementById('mi-sell').value||0,controlled:document.getElementById('mi-controlled').checked};
+  if(!obj.name){toast('Medicine name required.','error');return;}
+  if(eid){
+    await API.put('/api/medicines?id='+eid,obj);
+    const i=meds.findIndex(m=>m.id===eid); if(i>-1)meds[i]={...meds[i],...obj};
+    audit('Edit Medicine',obj.name);
+  }else{
+    const res=await API.post('/api/medicines',obj);
+    meds.push({id:res.id,...obj});
+    audit('Add Medicine',obj.name);
+  }
+  closeModal('modal-med');renderMeds();toast('Medicine saved.','success');syslog('Medicine saved: '+obj.name);
+}
+async function deleteMed(id){
+  const m=getMed(id);if(!m)return;
+  if(!confirm('Delete '+m.name+'?'))return;
+  await API.del('/api/medicines?id='+id);
+  meds=meds.filter(x=>x.id!==id);
+  audit('Delete Medicine',m.name);renderMeds();toast('Deleted: '+m.name,'info');
+}
+
+// ── INVENTORY ─────────────────────────────────────────────────
+function renderInventory(){
+  const q=document.getElementById('inv-search').value.toLowerCase();
+  const hub=document.getElementById('inv-hub-filter').value;
+  const filtered=stock.filter(b=>{
+    const m=getMed(b.medicineId);
+    return(!q||(m&&m.name.toLowerCase().includes(q))||b.batchNo.toLowerCase().includes(q)||b.lotNo.toLowerCase().includes(q))&&(!hub||b.hub===hub);
+  });
+  const totalU=stock.reduce((a,b)=>a+(+b.qty||0),0);
+  const lowB=stock.filter(b=>{const m=getMed(b.medicineId);return m&&(+b.qty)<(+m.reorderLevel);}).length;
+  const expB=stock.filter(b=>{const d=daysUntil(b.expiryDate);return d>0&&d<=90;}).length;
+  const ctrlB=stock.filter(b=>{const m=getMed(b.medicineId);return m&&m.controlled;}).length;
+  document.getElementById('inv-kpi-batches').textContent=stock.length;
+  document.getElementById('inv-kpi-units').textContent=totalU.toLocaleString();
+  document.getElementById('inv-kpi-low').textContent=lowB;
+  document.getElementById('inv-kpi-exp').textContent=expB;
+  document.getElementById('inv-kpi-ctrl').textContent=ctrlB;
+  document.getElementById('inv-count').textContent=filtered.length+' batches';
+  const body=document.getElementById('inv-tbody');
+  if(!filtered.length){body.innerHTML=`<tr><td colspan="10"><div class="empty"><div class="empty-icon">📦</div><p>No batches found.</p></div></td></tr>`;return;}
+  body.innerHTML=filtered.map(b=>{
+    const m=getMed(b.medicineId),sup=getSup(b.supplierId),st=getBatchStatus(b),days=daysUntil(b.expiryDate),reorder=m?+m.reorderLevel:0;
+    const qtyColor=(+b.qty)<reorder?'color:var(--red)':(+b.qty)<reorder*1.5?'color:var(--amber)':'';
+    return `<tr>
+      <td style="font-weight:600">${m?m.name:'?'}${m&&m.controlled?' <span class="controlled-flag">CTRL</span>':''}</td>
+      <td class="mono">${b.batchNo}</td>
+      <td class="mono" style="color:var(--muted2)">${b.lotNo}</td>
+      <td class="mono" style="${qtyColor};font-weight:600">${(+b.qty||0).toLocaleString()}</td>
+      <td class="mono" style="color:var(--muted2)">${reorder}</td>
+      <td class="mono" style="color:${days<=90?'var(--amber)':'var(--muted2)'}">${b.expiryDate}</td>
+      <td><span class="badge badge-info">${b.hub}</span></td>
+      <td style="font-size:.75rem;color:var(--muted2)">${sup?sup.name:'?'}</td>
+      <td><span class="badge ${st.cls}">${st.label}</span></td>
+      <td><div class="row-actions">
+        ${canEdit()?`<button class="btn-ghost" onclick="openAdjModal('${b.id}')">Adjust</button><button class="btn-red" onclick="deleteBatch('${b.id}')">Del</button>`:'<span style="color:var(--muted);font-size:.7rem;">Read only</span>'}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function openModal_inv(){
+  const ms=document.getElementById('ii-med');
+  ms.innerHTML='<option value="">Select medicine...</option>'+meds.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  const ss2=document.getElementById('ii-sup');
+  ss2.innerHTML='<option value="">Select supplier...</option>'+suppliers.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('ii-recv').value=today();
+  document.getElementById('ctrl-warn').classList.remove('show');
+  openModal('modal-inv');
+}
+function checkControlled(){
+  const id=document.getElementById('ii-med').value;
+  const m=getMed(id);
+  document.getElementById('ctrl-warn').className='controlled-warning'+(m&&m.controlled?' show':'');
+  if(m)document.getElementById('ii-cost').value=m.costPrice;
+}
+async function saveBatch(){
+  const mId=document.getElementById('ii-med').value;
+  const bn=document.getElementById('ii-batch').value.trim();
+  const qty=document.getElementById('ii-qty').value;
+  const exp=document.getElementById('ii-exp').value;
+  const hub=document.getElementById('ii-hub').value;
+  if(!mId||!bn||!qty||!exp){toast('Fill in all required fields.','error');return;}
+  const obj={medicineId:mId,batchNo:bn,lotNo:document.getElementById('ii-lot').value.trim(),qty:+qty,expiryDate:exp,hub,supplierId:document.getElementById('ii-sup').value||null,receivedDate:document.getElementById('ii-recv').value||null,unitCost:+document.getElementById('ii-cost').value||0};
+  const res=await API.post('/api/stock',obj);
+  stock.push({id:res.id,...obj});
+  closeModal('modal-inv');renderInventory();updateAlertBadge();
+  const m=getMed(mId); audit('Add Batch',`${m?m.name:mId} — ${bn}`);
+  toast('Batch registered.','success');syslog('Batch added: '+bn);
+}
+async function deleteBatch(id){
+  const b=getBatch(id);const m=b?getMed(b.medicineId):null;
+  if(!confirm('Delete batch '+(b?b.batchNo:id)+'?'))return;
+  await API.del('/api/stock?id='+id);
+  stock=stock.filter(x=>x.id!==id);renderInventory();updateAlertBadge();
+  audit('Delete Batch',b?b.batchNo:id);toast('Batch deleted.','info');
+}
+function openAdjModal(batchId){
+  const b=getBatch(batchId);const m=b?getMed(b.medicineId):null;
+  document.getElementById('adj-batch-id').value=batchId;
+  document.getElementById('adj-batch-info').textContent=(m?m.name:'Batch')+' — '+(b?b.batchNo:'')+' — Current Qty: '+(b?b.qty:0);
+  document.getElementById('adj-qty').value='';
+  document.getElementById('adj-notes').value='';
+  openModal('modal-adj');
+}
+async function saveAdjustment(){
+  const bId=document.getElementById('adj-batch-id').value;
+  const type=document.getElementById('adj-type').value;
+  const qty=+document.getElementById('adj-qty').value||0;
+  const notes=document.getElementById('adj-notes').value.trim();
+  if(!qty){toast('Enter adjustment quantity.','error');return;}
+  const b=getBatch(bId);if(!b)return;
+  const prev=b.qty;
+  b.qty=type==='add'?b.qty+qty:type==='correction'?qty:Math.max(0,b.qty-qty);
+  await API.put('/api/stock?id='+bId,{...b});
+  closeModal('modal-adj');renderInventory();updateAlertBadge();
+  const m=getMed(b.medicineId);
+  audit('Stock Adjustment',`${m?m.name:bId}: ${prev} → ${b.qty}. Reason: ${notes}`);
+  toast('Adjustment applied.','success');syslog('Stock adjusted: '+(m?m.name:bId));
+}
+function exportInvCSV(){
+  const h='Medicine,BatchNo,LotNo,Qty,Expiry,Hub,Supplier,Status\n';
+  const r=stock.map(b=>{const m=getMed(b.medicineId);const s=getSup(b.supplierId);const st=getBatchStatus(b);return `"${m?m.name:'?'}","${b.batchNo}","${b.lotNo}",${b.qty},"${b.expiryDate}","${b.hub}","${s?s.name:'?'}","${st.label}"`;}).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h+r],{type:'text/csv'}));a.download='stermed_inventory.csv';a.click();
+  audit('Export CSV','Inventory exported.');toast('CSV exported.','info');
+}
+
+// ── DISPENSE ──────────────────────────────────────────────────
+function renderDispense(){
+  const q=document.getElementById('disp-search').value.toLowerCase();
+  const filtered=dispenses.filter(d=>{const m=getMed(d.medicineId);return !q||(m&&m.name.toLowerCase().includes(q))||d.patientRef.toLowerCase().includes(q)||d.prescriptionNo.toLowerCase().includes(q);});
+  document.getElementById('disp-count').textContent=filtered.length+' records';
+  const body=document.getElementById('disp-tbody');
+  if(!filtered.length){body.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="empty-icon">💉</div><p>No dispense records.</p></div></td></tr>`;return;}
+  body.innerHTML=filtered.map(d=>{
+    const m=getMed(d.medicineId),b=getBatch(d.batchId);
+    return `<tr>
+      <td class="mono" style="color:var(--muted2)">${d.date}</td>
+      <td style="font-weight:600">${m?m.name:'?'}</td>
+      <td class="mono">${b?b.batchNo:d.batchId||'?'}</td>
+      <td class="mono" style="font-weight:600">${d.qty}</td>
+      <td class="mono">${d.patientRef}</td>
+      <td class="mono" style="color:var(--muted2)">${d.prescriptionNo}</td>
+      <td><span class="badge badge-info">${d.hub}</span></td>
+      <td style="font-size:.78rem">${d.pharmacist}</td>
+      <td>${m&&m.controlled?'<span class="controlled-flag">CTRL</span>':'—'}</td>
+    </tr>`;
+  }).join('');
+}
+function openDispenseModal(){
+  const dm=document.getElementById('di-med');
+  dm.innerHTML='<option value="">Select medicine...</option>'+meds.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  document.getElementById('di-batch').innerHTML='<option value="">Select batch...</option>';
+  document.getElementById('disp-ctrl-warn').classList.remove('show');
+  document.getElementById('di-qty').value='';
+  document.getElementById('di-patient').value='';
+  document.getElementById('di-rx').value='';
+  document.getElementById('di-notes').value='';
+  openModal('modal-disp');
+}
+function onDispenseMedChange(){
+  const mId=document.getElementById('di-med').value;
+  const m=getMed(mId);
+  document.getElementById('disp-ctrl-warn').className='controlled-warning'+(m&&m.controlled?' show':'');
+  const batches=stock.filter(b=>b.medicineId===mId&&(+b.qty)>0&&daysUntil(b.expiryDate)>0);
+  document.getElementById('di-batch').innerHTML='<option value="">Select batch...</option>'+batches.map(b=>`<option value="${b.id}">${b.batchNo} — Qty:${b.qty} Exp:${b.expiryDate}</option>`).join('');
+}
+async function saveDispense(){
+  const mId=document.getElementById('di-med').value;
+  const bId=document.getElementById('di-batch').value;
+  const qty=+document.getElementById('di-qty').value||0;
+  const patient=document.getElementById('di-patient').value.trim();
+  const rx=document.getElementById('di-rx').value.trim();
+  const hub=document.getElementById('di-hub').value;
+  const notes=document.getElementById('di-notes').value.trim();
+  if(!mId||!bId||!qty||!patient||!rx){toast('All fields required.','error');return;}
+  const b=getBatch(bId);
+  if(!b||qty>(+b.qty)){toast('Insufficient stock in this batch.','error');return;}
+  const obj={medicineId:mId,batchId:bId,qty,patientRef:patient,prescriptionNo:rx,pharmacist:session.username,date:today(),hub,notes};
+  const res=await API.post('/api/dispenses',obj);
+  if(res.error){toast(res.error,'error');return;}
+  b.qty-=qty;
+  const m=getMed(mId);
+  dispenses.unshift({id:res.id,...obj});
+  closeModal('modal-disp');renderDispense();renderInventory();updateAlertBadge();
+  audit('Dispense',`${m?m.name:'?'} x${qty} to ${patient} — ${rx}`);
+  toast('Dispense recorded.','success');syslog('Dispensed: '+(m?m.name:'?')+' x'+qty);
+}
+
+// ── SUPPLIERS ─────────────────────────────────────────────────
+function renderSuppliers(){
+  const grid=document.getElementById('sup-grid');
+  if(!suppliers.length){grid.innerHTML='<div class="empty"><div class="empty-icon">🏭</div><p>No suppliers yet.</p></div>';return;}
+  grid.innerHTML=suppliers.map(s=>`<div class="sup-card">
+    <div class="sup-name">${s.name}</div>
+    <div class="sup-contact">${s.contact} · ${s.country}</div>
+    <div class="sup-row"><span class="sup-key">Email</span><span class="sup-val" style="font-size:.75rem">${s.email}</span></div>
+    <div class="sup-row"><span class="sup-key">Phone</span><span class="sup-val" style="font-size:.75rem">${s.phone}</span></div>
+    <div class="sup-row"><span class="sup-key">Hub</span><span class="badge badge-teal">${s.hub}</span></div>
+    <div class="sup-row"><span class="sup-key">Lead Time</span><span class="sup-val">${s.leadDays} days</span></div>
+    <div class="sup-row"><span class="sup-key">Rating</span><span class="stars">${stars(s.rating)}</span></div>
+    <div class="sup-actions">${canEdit()?`<button class="btn-ghost" onclick="editSup('${s.id}')">Edit</button><button class="btn-red" onclick="deleteSup('${s.id}')">Delete</button>`:'<span style="color:var(--muted);font-size:.72rem;">Read only</span>'}</div>
+  </div>`).join('');
+}
+function editSup(id){
+  const s=getSup(id);if(!s)return;
+  document.getElementById('sup-edit-id').value=id;
+  document.getElementById('si-name').value=s.name;
+  document.getElementById('si-contact').value=s.contact;
+  document.getElementById('si-email').value=s.email;
+  document.getElementById('si-phone').value=s.phone;
+  document.getElementById('si-country').value=s.country;
+  document.getElementById('si-hub').value=s.hub;
+  document.getElementById('si-lead').value=s.leadDays;
+  document.getElementById('si-rating').value=s.rating;
+  document.getElementById('sup-modal-title').textContent='Edit Supplier';
+  openModal('modal-sup');
+}
+async function saveSupplier(){
+  const eid=document.getElementById('sup-edit-id').value;
+  const obj={name:document.getElementById('si-name').value.trim(),contact:document.getElementById('si-contact').value.trim(),email:document.getElementById('si-email').value.trim(),phone:document.getElementById('si-phone').value.trim(),country:document.getElementById('si-country').value.trim(),hub:document.getElementById('si-hub').value,leadDays:+document.getElementById('si-lead').value||0,rating:+document.getElementById('si-rating').value||0};
+  if(!obj.name){toast('Supplier name required.','error');return;}
+  if(eid){
+    await API.put('/api/suppliers?id='+eid,obj);
+    const i=suppliers.findIndex(s=>s.id===eid);if(i>-1)suppliers[i]={...suppliers[i],...obj};
+    audit('Edit Supplier',obj.name);
+  }else{
+    const res=await API.post('/api/suppliers',obj);
+    suppliers.push({id:res.id,...obj});
+    audit('Add Supplier',obj.name);
+  }
+  document.getElementById('sup-edit-id').value='';
+  document.getElementById('sup-modal-title').textContent='Add Supplier';
+  closeModal('modal-sup');renderSuppliers();toast('Supplier saved.','success');
+}
+async function deleteSup(id){
+  const s=getSup(id);if(!confirm('Delete '+s.name+'?'))return;
+  await API.del('/api/suppliers?id='+id);
+  suppliers=suppliers.filter(x=>x.id!==id);
+  audit('Delete Supplier',s.name);renderSuppliers();toast('Supplier deleted.','info');
+}
+
+// ── PURCHASE ORDERS ───────────────────────────────────────────
+function renderOrders(){
+  document.getElementById('po-count').textContent=orders.length+' orders';
+  const body=document.getElementById('po-tbody');
+  if(!orders.length){body.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div><p>No purchase orders.</p></div></td></tr>`;return;}
+  body.innerHTML=orders.map(po=>{
+    const sup=getSup(po.supplierId);
+    const total=po.items.reduce((a,i)=>a+(i.qty*i.unitCost),0);
+    const stClass={Received:'badge-ok',Pending:'badge-warn',Draft:'badge-info'}[po.status]||'badge-info';
+    return `<tr>
+      <td class="mono" style="font-weight:600">${po.poNumber}</td>
+      <td>${sup?sup.name:'?'}</td>
+      <td class="mono" style="color:var(--muted2)">${po.date}</td>
+      <td class="mono">${po.items.length} item${po.items.length!==1?'s':''}</td>
+      <td class="mono" style="color:var(--amber)">${fmtUSD(total)}</td>
+      <td><span class="badge ${stClass}">${po.status}</span></td>
+      <td><div class="row-actions">
+        ${po.status==='Pending'&&canEdit()?`<button class="btn-ghost" onclick="openGRN('${po.id}')">Receive</button>`:''}
+        <button class="btn-ghost" onclick="viewPO('${po.id}')">View</button>
+        ${canEdit()&&po.status!=='Received'?`<button class="btn-red" onclick="deletePO('${po.id}')">Del</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function openPOModal(){
+  const ss=document.getElementById('po-sup');
+  ss.innerHTML='<option value="">Select supplier...</option>'+suppliers.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('po-date').value=today();
+  document.getElementById('po-notes').value='';
+  document.getElementById('po-lines').innerHTML='';
+  addPOLine(); calcPOTotal();
+  openModal('modal-po');
+}
+function addPOLine(){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><select class="f-input" onchange="calcPOTotal()">${meds.map(m=>`<option value="${m.id}|${m.costPrice}">${m.name}</option>`).join('')}</select></td><td><input type="number" class="f-input" value="100" oninput="calcPOTotal()" min="1"></td><td><input type="number" class="f-input" step="0.01" value="0.00" oninput="calcPOTotal()"></td><td><button onclick="this.closest('tr').remove();calcPOTotal();" class="btn-red" style="padding:4px 8px;">✕</button></td>`;
+  document.getElementById('po-lines').appendChild(tr);
+  const sel=tr.querySelector('select');
+  const costInp=tr.querySelectorAll('input')[1];
+  sel.addEventListener('change',()=>{const[,cost]=sel.value.split('|');if(cost)costInp.value=parseFloat(cost).toFixed(2);calcPOTotal();});
+  const[,initCost]=sel.value.split('|');if(initCost)costInp.value=parseFloat(initCost).toFixed(2);
+  calcPOTotal();
+}
+function calcPOTotal(){
+  let t=0;
+  document.getElementById('po-lines').querySelectorAll('tr').forEach(tr=>{const inps=tr.querySelectorAll('input');if(inps.length>=2)t+=(+inps[0].value||0)*(+inps[1].value||0);});
+  document.getElementById('po-total').textContent=fmtUSD(t);
+}
+async function savePO(){
+  const supId=document.getElementById('po-sup').value;
+  const date=document.getElementById('po-date').value;
+  const notes=document.getElementById('po-notes').value.trim();
+  if(!supId||!date){toast('Select supplier and date.','error');return;}
+  const items=[];
+  document.getElementById('po-lines').querySelectorAll('tr').forEach(tr=>{
+    const sel=tr.querySelector('select');const inps=tr.querySelectorAll('input');
+    if(sel&&inps.length>=2){const[mId]=sel.value.split('|');items.push({medicineId:mId,qty:+inps[0].value||0,unitCost:+inps[1].value||0});}
+  });
+  if(!items.length){toast('Add at least one item.','error');return;}
+  const poNum='PO-'+new Date().getFullYear()+'-'+String(orders.length+1).padStart(3,'0');
+  const obj={poNumber:poNum,supplierId:supId,date,status:'Pending',items,notes,receivedDate:null};
+  const res=await API.post('/api/orders',obj);
+  orders.unshift({id:res.id,...obj});
+  closeModal('modal-po');renderOrders();
+  audit('Create PO',poNum+' — '+items.length+' items');
+  toast('Purchase order created: '+poNum,'success');syslog('PO created: '+poNum);
+}
+function openGRN(poId){
+  const po=orders.find(o=>o.id===poId);if(!po)return;
+  const sup=getSup(po.supplierId);
+  document.getElementById('grn-po-id').value=poId;
+  document.getElementById('grn-po-info').textContent=po.poNumber+' from '+(sup?sup.name:'?');
+  document.getElementById('grn-date').value=today();
+  document.getElementById('grn-items-preview').innerHTML='<div style="font-size:.7rem;color:var(--muted2);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Items to receive:</div>'+po.items.map(i=>{const m=getMed(i.medicineId);return `<div style="display:flex;justify-content:space-between;font-size:.8rem;padding:5px 0;border-bottom:1px solid var(--border);"><span>${m?m.name:'?'}</span><span class="mono">${i.qty} units @ ${fmtUSD(i.unitCost)}</span></div>`;}).join('');
+  openModal('modal-grn');
+}
+async function saveGRN(){
+  const poId=document.getElementById('grn-po-id').value;
+  const recDate=document.getElementById('grn-date').value;
+  const po=orders.find(o=>o.id===poId);if(!po)return;
+  const sup=getSup(po.supplierId);
+  // create stock batches for each item
+  for(const item of po.items){
+    const m=getMed(item.medicineId);
+    const batchNo='BT-'+Date.now().toString().slice(-6);
+    const expDate=new Date();expDate.setFullYear(expDate.getFullYear()+2);
+    const bObj={medicineId:item.medicineId,batchNo,lotNo:'GRN-'+po.poNumber,qty:item.qty,expiryDate:expDate.toISOString().split('T')[0],hub:sup?sup.hub:'Kigali',supplierId:po.supplierId,receivedDate:recDate,unitCost:item.unitCost};
+    const res=await API.post('/api/stock',bObj);
+    stock.push({id:res.id,...bObj});
+  }
+  po.status='Received'; po.receivedDate=recDate;
+  await API.put('/api/orders?id='+poId,po);
+  closeModal('modal-grn');renderOrders();renderInventory();updateAlertBadge();
+  audit('GRN',po.poNumber+' received. Stock updated.');
+  toast('Goods received. Stock updated.','success');syslog('GRN processed: '+po.poNumber);
+}
+function viewPO(id){
+  const po=orders.find(o=>o.id===id);if(!po)return;
+  const sup=getSup(po.supplierId);
+  const total=po.items.reduce((a,i)=>a+(i.qty*i.unitCost),0);
+  alert(`${po.poNumber}\nSupplier: ${sup?sup.name:'?'}\nDate: ${po.date}\nStatus: ${po.status}\nTotal: ${fmtUSD(total)}\nItems: ${po.items.length}\nNotes: ${po.notes||'—'}`);
+}
+async function deletePO(id){
+  const po=orders.find(o=>o.id===id);if(!confirm('Delete '+po.poNumber+'?'))return;
+  await API.del('/api/orders?id='+id);
+  orders=orders.filter(o=>o.id!==id);renderOrders();audit('Delete PO',po.poNumber);toast('PO deleted.','info');
+}
+
+// ── REPORTS ───────────────────────────────────────────────────
+function showReport(r){
+  currentReport=r;
+  ['valuation','expiry','lowstock','consumption'].forEach(x=>{document.getElementById('report-'+x).style.display=x===r?'block':'none';});
+  document.querySelectorAll('.tab').forEach((t,i)=>{t.className='tab'+((['valuation','expiry','lowstock','consumption'][i])===r?' active':'');});
+  renderReport(r);
+}
+function renderReport(r){
+  if(r==='valuation')renderValReport();
+  if(r==='expiry')renderExpiryReport();
+  if(r==='lowstock')renderLowReport();
+  if(r==='consumption')renderConsumReport();
+}
+function renderValReport(){
+  const catMap={};
+  meds.forEach(m=>{const q=getStockQty(m.id);catMap[m.category]=(catMap[m.category]||0)+(q*m.costPrice);});
+  buildChart('ch-val-cat','doughnut',Object.keys(catMap),Object.values(catMap).map(v=>+v.toFixed(2)),['rgba(0,200,164,.8)','rgba(75,135,245,.8)','rgba(240,168,67,.8)','rgba(155,109,255,.8)','rgba(255,82,99,.8)','rgba(52,209,134,.8)'],'Value');
+  const topMeds=meds.slice(0,6);
+  buildChart('ch-margin','bar',topMeds.map(m=>m.name.slice(0,14)),[topMeds.map(m=>m.costPrice),topMeds.map(m=>m.sellPrice)],['rgba(75,135,245,.7)','rgba(0,200,164,.7)'],'Price',true);
+  const body=document.getElementById('rep-val-body');
+  const rows=meds.map(m=>{const qty=getStockQty(m.id);const cv=(qty*m.costPrice);const sv=(qty*m.sellPrice);const margin=m.costPrice>0?((m.sellPrice-m.costPrice)/m.costPrice*100):0;return{m,qty,cv,sv,margin};});
+  const total=rows.reduce((a,r)=>a+r.cv,0);
+  body.innerHTML=rows.map(({m,qty,cv,sv,margin})=>`<tr><td style="font-weight:600">${m.name}</td><td><span class="badge badge-teal">${m.category}</span></td><td class="mono">${qty.toLocaleString()}</td><td class="mono">${fmtUSD(m.costPrice)}</td><td class="mono">${fmtUSD(m.sellPrice)}</td><td class="mono" style="color:var(--amber)">${fmtUSD(cv)}</td><td class="mono">${fmtUSD(sv)}</td><td class="mono" style="color:var(--green)">${margin.toFixed(0)}%</td></tr>`).join('')+`<tr style="border-top:2px solid var(--teal-b);font-weight:700"><td colspan="5" style="text-align:right;color:var(--muted2)">TOTAL COST VALUE</td><td class="mono" style="color:var(--amber)">${fmtUSD(total)}</td><td></td><td></td></tr>`;
+}
+function renderExpiryReport(){
+  const batches=stock.map(b=>({...b,days:daysUntil(b.expiryDate)})).sort((a,b)=>a.days-b.days);
+  const buckets={'Expired':0,'<30d':0,'30-90d':0,'90-180d':0,'>180d':0};
+  batches.forEach(b=>{if(b.days<=0)buckets['Expired']++;else if(b.days<=30)buckets['<30d']++;else if(b.days<=90)buckets['30-90d']++;else if(b.days<=180)buckets['90-180d']++;else buckets['>180d']++;});
+  buildChart('ch-expiry','bar',Object.keys(buckets),Object.values(buckets),['rgba(255,82,99,.8)','rgba(255,82,99,.7)','rgba(240,168,67,.8)','rgba(75,135,245,.7)','rgba(52,209,134,.7)'],'Batches');
+  const body=document.getElementById('rep-exp-body');
+  const relevant=batches.filter(b=>b.days<=365);
+  body.innerHTML=relevant.map(b=>{const m=getMed(b.medicineId);const risk=b.days<=0?'badge-crit':b.days<=30?'badge-crit':b.days<=90?'badge-warn':'badge-ok';const rl=b.days<=0?'Expired':b.days<=30?'Critical':b.days<=90?'High':'Watch';return `<tr><td style="font-weight:600">${m?m.name:'?'}</td><td class="mono">${b.batchNo}</td><td class="mono">${b.qty}</td><td class="mono">${b.expiryDate}</td><td class="mono" style="color:${b.days<=90?'var(--red)':'var(--amber)'}">${b.days<=0?'Expired':b.days+' days'}</td><td><span class="badge badge-info">${b.hub}</span></td><td><span class="badge ${risk}">${rl}</span></td></tr>`;}).join('')||'<tr><td colspan="7" class="empty">No expiring batches in 1 year.</td></tr>';
+}
+function renderLowReport(){
+  const rows=meds.map(m=>{const q=getStockQty(m.id);const def=Math.max(0,+m.reorderLevel-q);return{m,q,def};}).filter(r=>r.q<r.m.reorderLevel);
+  buildChart('ch-lowstock','bar',rows.map(r=>r.m.name.slice(0,14)),rows.map(r=>r.q),'rgba(255,82,99,.7)','Current Qty');
+  const body=document.getElementById('rep-low-body');
+  body.innerHTML=rows.map(({m,q,def})=>{const sup=suppliers.find(s=>stock.find(b=>b.medicineId===m.id&&b.supplierId===s.id));const st=q<=0?'badge-crit':'badge-warn';const sl=q<=0?'Out of Stock':'Low Stock';return `<tr><td style="font-weight:600">${m.name}</td><td class="mono" style="color:var(--red)">${q}</td><td class="mono">${m.reorderLevel}</td><td class="mono" style="color:var(--amber)">-${def}</td><td style="font-size:.75rem">${sup?sup.name:'—'}</td><td><span class="badge ${st}">${sl}</span></td></tr>`;}).join('')||'<tr><td colspan="6"><div class="empty">✓ All stock above reorder levels.</div></td></tr>';
+}
+function renderConsumReport(){
+  const medMap={};
+  dispenses.forEach(d=>{if(!medMap[d.medicineId])medMap[d.medicineId]={qty:0,tx:0};medMap[d.medicineId].qty+=d.qty;medMap[d.medicineId].tx+=1;});
+  const rows=Object.entries(medMap).map(([id,v])=>({m:getMed(id),qty:v.qty,tx:v.tx,avg:+(v.qty/v.tx).toFixed(1)})).filter(r=>r.m).sort((a,b)=>b.qty-a.qty);
+  buildChart('ch-consumption','bar',rows.map(r=>r.m.name.slice(0,14)),rows.map(r=>r.qty),'rgba(0,200,164,.7)','Units Dispensed');
+  const body=document.getElementById('rep-con-body');
+  body.innerHTML=rows.map(r=>`<tr><td style="font-weight:600">${r.m.name}</td><td><span class="badge badge-teal">${r.m.category}</span></td><td class="mono" style="font-weight:600;color:var(--teal)">${r.qty}</td><td class="mono">${r.tx}</td><td class="mono">${r.avg}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No dispense records yet.</td></tr>';
+}
+
+// ── ALERTS ────────────────────────────────────────────────────
+function computeAlerts(){
+  const list=[];
+  meds.forEach(m=>{const q=getStockQty(m.id);if(q<=0)list.push({id:'ls_'+m.id,type:'stock',color:'red',title:'Out of Stock: '+m.name,desc:'No units remaining. Immediate reorder required.',badge:'OOS'});else if(q<+m.reorderLevel)list.push({id:'ls_'+m.id,type:'stock',color:'amber',title:'Low Stock: '+m.name,desc:`Current: ${q} units. Reorder level: ${m.reorderLevel}.`,badge:'LOW'});});
+  stock.forEach(b=>{const d=daysUntil(b.expiryDate);const m=getMed(b.medicineId);if(d>0&&d<=30)list.push({id:'ex_'+b.id,type:'expiry',color:'red',title:'Expiring in '+d+'d: '+(m?m.name:'?'),desc:`Batch ${b.batchNo} at ${b.hub}. Expiry: ${b.expiryDate}. Qty: ${b.qty}`,badge:'EXP'});else if(d>30&&d<=90)list.push({id:'ex_'+b.id,type:'expiry',color:'amber',title:'Expiry Alert: '+(m?m.name:'?'),desc:`Batch ${b.batchNo} expires in ${d} days at ${b.hub}.`,badge:'WARN'});});
+  orders.filter(o=>o.status==='Pending').forEach(po=>{const sup=getSup(po.supplierId);list.push({id:'po_'+po.id,type:'order',color:'blue',title:'Pending PO: '+po.poNumber,desc:'Awaiting delivery from '+(sup?sup.name:'?')+'. Created: '+po.date,badge:'PO'});});
+  return list;
+}
+function updateAlertBadge(){
+  const active=computeAlerts().filter(a=>!resolvedAlerts.includes(a.id));
+  const badge=document.getElementById('alert-badge');
+  badge.textContent=active.length;
+  badge.style.display=active.length?'':'none';
+}
+function renderAlerts(){
+  const all=computeAlerts();
+  const filtered=all.filter(a=>{if(alertFilter==='all')return true;return a.type===alertFilter;});
+  const list=document.getElementById('alerts-list');
+  if(!filtered.length){list.innerHTML='<div class="empty"><div class="empty-icon">✓</div><p>No active alerts for this filter.</p></div>';return;}
+  list.innerHTML=filtered.map(a=>{const resolved=resolvedAlerts.includes(a.id);return `<div class="alert-item${resolved?' resolved':''}">
+    <div class="alert-dot ${a.color}"></div>
+    <div style="flex:1"><div class="alert-title">${a.title}</div><div class="alert-desc">${a.desc}</div></div>
+    <div class="alert-actions">${resolved?'<span style="font-size:.72rem;color:var(--muted2)">Resolved</span>':canEdit()?`<button class="btn-outline" style="font-size:.72rem;padding:5px 10px;" onclick="resolveAlert('${a.id}')">Dismiss</button>`:''}
+    </div>
+  </div>`;}).join('');
+}
+function filterAlerts(f){alertFilter=f;renderAlerts();}
+function resolveAlert(id){
+  if(!resolvedAlerts.includes(id))resolvedAlerts.push(id);
+  updateAlertBadge();renderAlerts();toast('Alert dismissed.','info');
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────
+function renderSettings(){
+  const body=document.getElementById('users-tbody');
+  body.innerHTML='<tr><td colspan="5" style="color:var(--muted2);font-size:.8rem;padding:16px;">User list managed via Supabase dashboard.</td></tr>';
+  const al=document.getElementById('audit-list');
+  al.innerHTML=auditLog.slice(0,30).map(e=>`<div class="audit-row"><div class="audit-dot"></div><div><div class="audit-action">${e.action}: ${e.details}</div><div class="audit-meta">${e.user} · ${e.time}</div></div></div>`).join('')||'<div style="color:var(--muted2);font-size:.8rem;">No audit events yet.</div>';
+}
+function saveUser(){
+  const u=document.getElementById('ui-uname').value.trim();
+  const e=document.getElementById('ui-email').value.trim();
+  const p=document.getElementById('ui-pass').value;
+  const r=document.getElementById('ui-role').value;
+  const h=document.getElementById('ui-hub').value;
+  if(!u||!e||!p){toast('All fields required.','error');return;}
+  API.post('/api/register',{username:u,email:e,password:p,hub:h}).then(res=>{
+    if(res.error){toast(res.error,'error');return;}
+    closeModal('modal-user');renderSettings();
+    audit('Add User',u+' ('+r+')');toast('User created: '+u,'success');
+  });
+}
+
+// ── CHAT ──────────────────────────────────────────────────────
+function toggleChat(){const p=document.getElementById('chat-panel');p.style.display=p.style.display==='flex'?'none':'flex';}
+
+function buildContextSummary(){
+  const totalVal=stock.reduce((a,b)=>{const m=getMed(b.medicineId);return a+(m?m.costPrice*(+b.qty||0):0);},0);
+  return {
+    summary:{totalMedicines:meds.length,totalBatches:stock.length,totalUnits:stock.reduce((a,b)=>a+(+b.qty||0),0),inventoryValueUSD:Math.round(totalVal*100)/100,lowStockItems:meds.filter(m=>getStockQty(m.id)<+m.reorderLevel).length,expiringSoon90d:stock.filter(b=>{const d=daysUntil(b.expiryDate);return d>0&&d<=90;}).length,criticalExpiry30d:stock.filter(b=>{const d=daysUntil(b.expiryDate);return d>0&&d<=30;}).length,expiredBatches:stock.filter(b=>daysUntil(b.expiryDate)<=0).length,controlledSubstances:meds.filter(m=>m.controlled).length,pendingOrders:orders.filter(o=>o.status==='Pending').length,totalSuppliers:suppliers.length,hubs:['Kigali','London','Dubai']},
+    medicines:meds.map(m=>({id:m.id,name:m.name,generic:m.generic,category:m.category,form:m.form,strength:m.strength,storage:m.storage,reorderLevel:m.reorderLevel,costPrice:m.costPrice,sellPrice:m.sellPrice,controlled:m.controlled,currentStock:getStockQty(m.id),belowReorder:getStockQty(m.id)<+m.reorderLevel})),
+    batches:stock.map(b=>{const m=getMed(b.medicineId);const sup=getSup(b.supplierId);const days=daysUntil(b.expiryDate);return{batchNo:b.batchNo,lotNo:b.lotNo,medicine:m?m.name:'?',qty:b.qty,expiryDate:b.expiryDate,daysUntilExpiry:days,hub:b.hub,supplier:sup?sup.name:'?',status:getBatchStatus(b).label};}),
+    suppliers:suppliers.map(s=>({name:s.name,country:s.country,hub:s.hub,contact:s.contact,email:s.email,leadDays:s.leadDays,rating:s.rating})),
+    purchaseOrders:orders.map(o=>{const sup=getSup(o.supplierId);return{poNumber:o.poNumber,supplier:sup?sup.name:'?',date:o.date,status:o.status,notes:o.notes,items:o.items.map(i=>{const m=getMed(i.medicineId);return{medicine:m?m.name:'?',qty:i.qty,unitCost:i.unitCost};})};}).slice(0,20),
+    recentDispenses:dispenses.slice(0,30).map(d=>{const m=getMed(d.medicineId);return{medicine:m?m.name:'?',qty:d.qty,patientRef:d.patientRef,prescriptionNo:d.prescriptionNo,date:d.date,hub:d.hub,pharmacist:d.pharmacist,notes:d.notes};}),
+    activeAlerts:computeAlerts().map(a=>({title:a.title,desc:a.desc,type:a.type}))
+  };
+}
+
+async function sendChat(){
+  const inp=document.getElementById('ch-inp');const msgs=document.getElementById('ch-msgs');
+  const q=inp.value.trim();if(!q)return;
+  msgs.innerHTML+=`<div class="m-user">${q}</div>`;
+  inp.value='';msgs.scrollTop=msgs.scrollHeight;
+  chatHistory.push({role:'user',content:q});
+  const typingId='typing-'+Date.now();
+  msgs.innerHTML+=`<div class="m-bot" id="${typingId}" style="color:var(--muted2);font-style:italic;">⟳ Thinking…</div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  const ctx=buildContextSummary();
+  const systemPrompt=`You are STERMED AI, the intelligent assistant embedded in the STERMED Pharmacy Management System. You have full real-time access to all pharmacy data. Answer every question accurately and concisely using specific numbers and names from the data. If something is not in the data, say so honestly. Use line breaks for lists when helpful, but do not use markdown symbols like asterisks, hashes, or bold formatting — plain text only.\n\nToday's date: ${new Date().toLocaleDateString('en-GB')}.\nLogged-in user: ${session?session.username+' ('+session.role+')':'Unknown'}, Hub: ${session?session.hub:'Unknown'}.\n\nLIVE PHARMACY DATA:\n${JSON.stringify(ctx,null,1)}`;
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({max_tokens:1000,system:systemPrompt,messages:chatHistory.slice(-12)})});
+    const data=await res.json();
+    const reply=(data.content&&data.content[0]&&data.content[0].text)||'Sorry, I could not get a response. Please try again.';
+    chatHistory.push({role:'assistant',content:reply});
+    const el=document.getElementById(typingId);if(el)el.remove();
+    msgs.innerHTML+=`<div class="m-bot">${reply.replace(/\n/g,'<br>')}</div>`;
+  }catch(err){
+    const el=document.getElementById(typingId);if(el)el.remove();
+    msgs.innerHTML+=`<div class="m-bot" style="color:var(--red);">Connection error. Please try again.</div>`;
+  }
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ── I18N & HOME SCREEN (unchanged) ───────────────────────────
+const TRANSLATIONS={en:{'hs.version':'Pharma Ledger v2 · Multi-Hub','hs.title':'Complete Pharmacy Management System','hs.sub':'Streamlined medicine tracking, inventory control and AI-powered analytics across global pharmacy hubs.','hs.f1title':'Multi-Hub Operations','hs.f1desc':'Manage Kigali, London & Dubai from one unified platform with real-time synchronisation.','hs.f2title':'AI-Powered Insights','hs.f2desc':'Real-time analytics, expiry tracking and an intelligent AI assistant with full data access.','hs.f3title':'Compliance & Control','hs.f3desc':'Role-based access, controlled substance tracking and immutable audit trails.','hs.enter':'Enter System →','hs.status':'All Systems Operational','hs.secure':'256-bit Encrypted','auth.title':'Welcome Back','auth.sub':'Sign in to access the pharmacy ledger.','auth.username':'Username','auth.password':'Password','auth.btn':'Authorize Access','auth.switch.pre':'No account? <span onclick="toggleAuth(\'register\')" data-i18n="auth.switch.link">Register Here</span>','auth.switch.link':'Register Here','reg.title':'System Enrollment','reg.sub':'Create your administrator account.','reg.email':'Email','reg.hub':'Hub','reg.btn':'Create Account','reg.switch.pre':'Have account? <span onclick="toggleAuth(\'login\')" data-i18n="reg.switch.link">Sign In</span>','reg.switch.link':'Sign In','demo.title':'Demo Credentials'},rw:{'hs.version':'Inzu y\'Imiti v2 · Ibitige Byinshi','hs.title':'Sisitemu Yuzuye yo Gucunga Inzu y\'Imiti','hs.sub':'Gukurikirana imiti, gucunga ububiko n\'isesengura ry\'AI mu bitige by\'isi yose.','hs.f1title':'Ibitige Byinshi','hs.f1desc':'Gucunga Kigali, Londres na Dubai kuva ku rubuga rumwe hamwe n\'amakuru ahinduka vuba.','hs.f2title':'Isesengura ry\'AI','hs.f2desc':'Isesengura ryihuse, gukurikirana iminsi y\'imiti, n\'umufasha w\'AI ufite amakuru yose.','hs.f3title':'Ubujurire & Uburinzi','hs.f3desc':'Kwinjira hashingiwe ku nshingano, gukurikirana imiti igenzurwa n\'inkuru z\'ibikorwa.','hs.enter':'Injira mu Sisitemu →','hs.status':'Sisitemu Ifite Ubuzima Bwiza','hs.secure':'Ihungabana rya 256-bit','auth.title':'Murakaza Neza','auth.sub':'Injira kugira ngo ubone inzu y\'imiti.','auth.username':'Izina rya Konti','auth.password':'Ijambo Banga','auth.btn':'Emeza Kwinjira','auth.switch.pre':'Nta konti? <span onclick="toggleAuth(\'register\')" data-i18n="auth.switch.link">Iyandikishe Hano</span>','auth.switch.link':'Iyandikishe Hano','reg.title':'Kwiyandikisha mu Sisitemu','reg.sub':'Shiraho konti yawe ya administrateur.','reg.email':'Imeyili','reg.hub':'Ishami','reg.btn':'Shiraho Konti','reg.switch.pre':'Ufite konti? <span onclick="toggleAuth(\'login\')" data-i18n="reg.switch.link">Injira</span>','reg.switch.link':'Injira','demo.title':'Amakuru yo Kugerageza'},fr:{'hs.version':'Registre Pharma v2 · Multi-Sites','hs.title':'Système Complet de Gestion de Pharmacie','hs.sub':'Suivi rationalisé des médicaments, contrôle des stocks et analyses IA sur tous les sites.','hs.f1title':'Opérations Multi-Sites','hs.f1desc':'Gérez Kigali, Londres et Dubaï depuis une plateforme unifiée avec synchronisation en temps réel.','hs.f2title':'Analyses Intelligentes','hs.f2desc':'Analyses en temps réel, suivi des dates d\'expiration et assistant IA avec accès complet aux données.','hs.f3title':'Conformité & Contrôle','hs.f3desc':'Accès basé sur les rôles, suivi des substances contrôlées et pistes d\'audit immuables.','hs.enter':'Accéder au Système →','hs.status':'Tous les Systèmes Opérationnels','hs.secure':'Chiffrement 256 bits','auth.title':'Bon Retour','auth.sub':'Connectez-vous pour accéder au registre de la pharmacie.','auth.username':'Nom d\'Utilisateur','auth.password':'Mot de Passe','auth.btn':'Autoriser l\'Accès','auth.switch.pre':'Pas de compte? <span onclick="toggleAuth(\'register\')" data-i18n="auth.switch.link">S\'inscrire Ici</span>','auth.switch.link':'S\'inscrire Ici','reg.title':'Inscription au Système','reg.sub':'Créez votre compte administrateur.','reg.email':'E-mail','reg.hub':'Site','reg.btn':'Créer un Compte','reg.switch.pre':'Déjà un compte? <span onclick="toggleAuth(\'login\')" data-i18n="reg.switch.link">Se Connecter</span>','reg.switch.link':'Se Connecter','demo.title':'Identifiants de Démonstration'}};
+let currentLang='en';
+function setLang(lang){
+  currentLang=lang;
+  document.querySelectorAll('.lang-btn').forEach(b=>{b.classList.toggle('active',b.textContent.trim().toLowerCase()===lang);});
+  const T=TRANSLATIONS[lang]||TRANSLATIONS.en;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.getAttribute('data-i18n');if(T[key]!==undefined)el.innerHTML=T[key];});
+  const enterBtn=document.querySelector('.hs-enter-btn');if(enterBtn&&T['hs.enter'])enterBtn.textContent=T['hs.enter'];
+}
+function enterSystem(){
+  const hs=document.getElementById('home-screen');
+  hs.classList.add('exit');
+  setTimeout(()=>{hs.style.display='none';document.getElementById('auth-overlay').style.display='flex';},700);
+}
+function goHome(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-overlay').style.display='none';
+  const hs=document.getElementById('home-screen');
+  hs.classList.remove('exit');hs.style.display='flex';hs.scrollTop=0;
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+document.getElementById('auth-overlay').style.display='none';
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});},1000);
+document.querySelectorAll('.modal-overlay').forEach(el=>{el.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});});
+// Wire inventory "Add Batch" button to the version that populates dropdowns
+const addBatchBtn=document.querySelector('[onclick="openModal(\'modal-inv\')"]');
+if(addBatchBtn)addBatchBtn.setAttribute('onclick','openModal_inv()');
+function refreshAll(){updateAlertBadge();}
+</script>
+</body>
+</html>
